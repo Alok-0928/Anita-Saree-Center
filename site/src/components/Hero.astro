@@ -1,6 +1,6 @@
 ---
 /* Banner slider. Text sits on the empty left side of each photo; on phones and tablets the photo is on top.
-   The photos are 2.5 wide to 1 high and so is the box, so nothing is cropped.
+   The box has exactly the shape of the photos (1983 x 793) on every screen, so nothing is cropped.
    The gold bar is the clock: when its animation ends, the next slide comes in. */
 import { store } from '../config/store';
 import Photo from './Photo.astro';
@@ -37,7 +37,7 @@ const slides = [
       const Title = i === 0 ? 'h1' : 'h2';
       return (
         <div class:list={['slide', { 'is-on': i === 0 }]} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} inert={i > 0} style={{ '--text-width': s.textWidth }}>
-          <div class="pic"><Photo src={s.image} alt={s.alt} sizes="(min-width: 48rem) 100vw, 160vw" widths={[640, 960, 1440, 1983]} eager={i === 0} /></div>
+          <div class="pic"><Photo src={s.image} alt={s.alt} sizes="100vw" widths={[640, 960, 1440, 1983]} eager={i === 0} /></div>
           <div class="wrap">
             <div class="text">
               <Title class="title">{s.title.map((line, n) => <><span class="mask"><span style={`--n:${n}`}>{line}</span></span>{' '}</>)}</Title>
@@ -60,12 +60,11 @@ const slides = [
 
 <style>
   .hero { position: relative; background: var(--blush); }
-  .slides { display: grid; overflow: hidden; }
+  .slides { display: grid; grid-template-columns: minmax(0, 1fr); }
   .slide { grid-area: 1 / 1; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity 0.7s var(--ease), visibility 0.7s; }
   .slide.is-on { opacity: 1; visibility: visible; }
-  /* Phones: the empty wall on the left of the photo is left out, all three models stay in. */
-  .pic { aspect-ratio: 16 / 10; overflow: hidden; }
-  .pic :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: right top; transform-origin: center 30%; }
+  .pic { aspect-ratio: 1983 / 793; overflow: hidden; }
+  .pic :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: center top; transform-origin: center top; }
   .text { padding-block: 1.5rem 4.75rem; }
   .title { font: 400 var(--t-h1) / 1.08 var(--serif); }
   /* Each line slides up from behind its own edge. The padding leaves room for letters like y and p. */
@@ -92,17 +91,13 @@ const slides = [
   :global(.motion) .bar i.is-running { animation: fill var(--slide-time) linear forwards; }
   :global(.motion) .hero.is-held .pic :global(img), :global(.motion) .hero.is-held .bar i { animation-play-state: paused; }
   :global(.motion) .hero.is-away .mask > span, :global(.motion) .hero.is-away .up, :global(.motion) .hero.is-away .pic :global(img) { animation: none; }
-  @keyframes ken-burns { to { transform: scale(1.04); } }
+  @keyframes ken-burns { to { transform: scale(1.03); } }
   @keyframes line-up { from { transform: translateY(105%); } }
   @keyframes fade-up { from { opacity: 0; transform: translateY(0.75rem); } }
   @keyframes fill { to { transform: scaleX(1); } }
 
-  @media (min-width: 48rem) {
-    .pic { aspect-ratio: 2.5; }
-    .pic :global(img) { object-position: center top; }
-  }
   @media (min-width: 64rem) {
-    .slide { position: relative; justify-content: center; width: 100%; aspect-ratio: 2.5; }
+    .slide { position: relative; justify-content: center; width: 100%; aspect-ratio: 1983 / 793; }
     .pic { position: absolute; inset: 0; aspect-ratio: auto; }
     .wrap { position: relative; }
     .text { max-width: var(--text-width, min(29rem, 35vw)); padding-block: 1.25rem 4.25rem; }

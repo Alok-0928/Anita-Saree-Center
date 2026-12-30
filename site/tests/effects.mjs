@@ -79,10 +79,6 @@ async function run(width, height, reduced = false) {
     await wait(page, 100);
     const c = await x(); await wait(page, 400);
     check(c === (await x()), 'marquee does not pause');
-    /* parallax */
-    await show('.fest', 'end'); const p1 = await css('.fest img', 'transform');
-    await show('.fest', 'start'); const p2 = await css('.fest img', 'transform');
-    check(p1 !== p2, 'festive photo does not move');
 
     if (touch) {
       await show('.best li');

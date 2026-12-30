@@ -31,15 +31,6 @@ if (motionOk()) {
     });
   }
 
-  /* Festive banner: from -13% to -1% of the photo as it crosses the screen. */
-  $$('[data-parallax]').forEach((el) =>
-    whileVisible(el, () => {
-      const box = el.getBoundingClientRect();
-      const at = Math.min(1, Math.max(0, (innerHeight - box.top) / (innerHeight + box.height)));
-      el.style.setProperty('--shift', `${(-13 + 12 * at).toFixed(2)}%`);
-    }),
-  );
-
   /* Occasion tiles: the photo leans up to 8px towards the mouse. */
   if (matchMedia('(hover: hover)').matches)
     $$('[data-lean]').forEach((el) => {
