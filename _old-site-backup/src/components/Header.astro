@@ -1,0 +1,345 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import SareeVisual from './SareeVisual.astro';
+import { colourLinks, mainLinks, occasionLinks, weaveLinks } from '../data/navigation';
+import { getSaree } from '../data/sarees';
+import { inr, percentOff } from '../lib/format';
+
+const featured = getSaree('peacock-kanjivaram');
+---
+
+<site-header transition:persist="site-header" transition:animate="none">
+  <header>
+    <div class="wrap bar">
+      <button class="icon-btn burger" type="button" data-open="menu" aria-haspopup="dialog" aria-label="Open menu">
+        <Icon name="menu" />
+      </button>
+
+      <Logo />
+
+      <nav aria-label="Main">
+        <button class="nav-link" type="button" aria-expanded="false" aria-controls="mega">
+          Shop <Icon name="chevron" />
+        </button>
+        {
+          mainLinks.map(({ label, href }) => (
+            <a class="nav-link" href={href}>
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="icons">
+        <button class="icon-btn" type="button" data-open="search" aria-haspopup="dialog" aria-label="Search sarees">
+          <Icon name="search" />
+        </button>
+        <button class="icon-btn" type="button" data-open="wishlist" aria-haspopup="dialog">
+          <Icon name="heart" />
+          <span class="sr-only">Wishlist, items:</span>
+          <span class="badge" data-count="wishlist">0</span>
+        </button>
+        <button class="icon-btn" type="button" data-open="bag" aria-haspopup="dialog">
+          <Icon name="bag" />
+          <span class="sr-only">Bag, items:</span>
+          <span class="badge" data-count="bag">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mega" id="mega">
+      <div class="wrap mega-grid">
+        <div class="by-weave">
+          <h2>By weave</h2>
+          <ul>{weaveLinks.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}</ul>
+          <a class="all" href="/shop">Shop all sarees</a>
+        </div>
+        <div>
+          <h2>By occasion</h2>
+          <ul>{occasionLinks.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}</ul>
+        </div>
+        <div class="by-colour">
+          <h2>By colour</h2>
+          <ul>
+            {
+              colourLinks.map(({ label, hex, href }) => (
+                <li><a href={href}><i style={`background:${hex}`} />{label}</a></li>
+              ))
+            }
+          </ul>
+        </div>
+        <a class="featured zoom" href={`/saree/${featured.slug}`}>
+          <span class="featured-pic media"><SareeVisual saree={featured} view="pallu" sizes="220px" /></span>
+          <span class="featured-text">
+            <small>{featured.fabric} from {featured.region}</small>
+            <b>{featured.name}</b>
+            <span><strong>{inr(featured.price)}</strong> <s>{inr(featured.mrp)}</s> <em>{percentOff(featured)}% off</em></span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </header>
+</site-header>
+
+<style>
+  site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: block;
+    transition: transform 0.5s var(--ease);
+  }
+  site-header.is-hidden { transform: translateY(-101%); }
+
+  header {
+    position: relative;
+    background: var(--ivory);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    height: var(--header-h);
+  }
+  .burger { margin-left: -0.625rem; }
+  .icons { display: flex; margin-left: auto; margin-right: -0.625rem; }
+
+  .badge {
+    position: absolute;
+    top: 0.125rem;
+    right: 0;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding-inline: 0.25rem;
+    border-radius: 1rem;
+    background: var(--maroon);
+    color: var(--paper);
+    font: 700 0.6875rem/1.125rem var(--sans);
+    text-align: center;
+  }
+
+  nav, .mega { display: none; }
+
+  @media (min-width: 64rem) {
+    .burger { display: none; }
+    .bar { display: grid; grid-template-columns: 1fr auto 1fr; }
+    .icons { justify-self: end; gap: var(--s1); }
+    nav { display: flex; gap: var(--s1); }
+
+    .nav-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      min-height: 2.75rem;
+      padding: 0 0.875rem;
+      border: 0;
+      background: none;
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      inset: auto 0.875rem 0.375rem;
+      height: 1.5px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.45s var(--ease);
+    }
+    .nav-link:hover::after,
+    .nav-link.is-current::after,
+    .nav-link[aria-expanded='true']::after { transform: none; }
+    .nav-link :global(svg) { width: 1rem; height: 1rem; transition: transform 0.35s; }
+    .nav-link[aria-expanded='true'] :global(svg) { transform: rotate(180deg); }
+
+    .mega {
+      position: absolute;
+      inset: 100% 0 auto;
+      display: block;
+      max-height: calc(100dvh - var(--header-h));
+      overflow-y: auto;
+      background: var(--paper);
+      border-block: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-0.5rem);
+      transition: opacity 0.35s, transform 0.45s var(--ease), visibility 0.35s;
+    }
+    .is-open .mega { opacity: 1; visibility: visible; transform: none; }
+  }
+
+  .mega-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 0.8fr 1.35fr 1.5fr;
+    gap: clamp(1.5rem, 3vw, 3.5rem);
+    padding-block: 2.5rem;
+  }
+  .mega h2 {
+    margin-bottom: var(--s3);
+    padding-bottom: var(--s3);
+    border-bottom: 1px solid var(--gold);
+    font-size: 1.25rem;
+    color: var(--maroon);
+  }
+  .by-weave ul, .by-colour ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--s4);
+  }
+  .mega li a {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+  .mega li a:hover, .all:hover { color: var(--maroon); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 0.35em; }
+  .mega i {
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 50%;
+    border: 1px solid rgb(43 26 22 / 0.2);
+  }
+  .all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: var(--s2);
+    font-weight: 700;
+    font-size: var(--text-sm);
+    color: var(--maroon);
+    text-decoration-color: var(--gold);
+    text-underline-offset: 0.35em;
+  }
+
+  .featured {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    align-items: center;
+    gap: var(--s4);
+    align-self: start;
+    background: var(--rose);
+    text-decoration: none;
+  }
+  @media (max-width: 79.99rem) {
+    .featured { grid-template-columns: 1fr; gap: 0; }
+    .featured .featured-pic { aspect-ratio: 5 / 4; }
+    .featured .featured-text { padding: var(--s4); }
+  }
+  .featured-pic { aspect-ratio: 3 / 4; }
+  .featured-text { display: grid; gap: var(--s2); padding: var(--s3) var(--s4) var(--s3) 0; font-size: var(--text-sm); }
+  .featured b { font: 400 1.25rem/1.2 var(--serif); }
+  .featured small { font-size: var(--text-xs); color: #6b5850; }
+  .featured s { color: #6b5850; }
+  .featured em { font-style: normal; font-weight: 700; color: var(--teal); white-space: nowrap; }
+</style>
+
+<script>
+  class SiteHeader extends HTMLElement {
+    #abort = new AbortController();
+
+    connectedCallback() {
+      const { signal } = this.#abort;
+      const button = this.querySelector<HTMLButtonElement>('[aria-controls="mega"]')!;
+      const mega = this.querySelector<HTMLElement>('.mega')!;
+      let closeTimer: number | undefined;
+      let openedByHover = false;
+
+      const setOpen = (open: boolean) => {
+        clearTimeout(closeTimer);
+        this.classList.toggle('is-open', open);
+        button.setAttribute('aria-expanded', String(open));
+        if (!open) openedByHover = false;
+      };
+      setOpen(false);
+      this.classList.remove('is-hidden');
+      const isOpen = () => this.classList.contains('is-open');
+
+      button.addEventListener('click', () => {
+        // Clicking just after hover opened the panel should keep it, not shut it.
+        if (openedByHover) openedByHover = false;
+        else setOpen(!isOpen());
+      }, { signal });
+
+      for (const el of [button, mega]) {
+        el.addEventListener('pointerenter', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          clearTimeout(closeTimer);
+          if (!isOpen()) {
+            setOpen(true);
+            openedByHover = true;
+          }
+        }, { signal });
+        el.addEventListener('pointerleave', (event) => {
+          if (event.pointerType === 'mouse') closeTimer = window.setTimeout(() => setOpen(false), 250);
+        }, { signal });
+      }
+
+      // The panel sits after the nav in the page, so hand focus into and out of it.
+      const links = [...mega.querySelectorAll('a')];
+      const afterShop = button.nextElementSibling as HTMLElement;
+      this.addEventListener('keydown', (event) => {
+        if (!isOpen()) return;
+        const go = (el: HTMLElement) => {
+          event.preventDefault();
+          el.focus();
+        };
+        if (event.key === 'Tab' && !event.shiftKey && event.target === button) go(links[0]);
+        else if (event.key === 'Tab' && event.shiftKey && event.target === links[0]) go(button);
+        else if (event.key === 'Tab' && !event.shiftKey && event.target === links.at(-1)) {
+          go(afterShop);
+          setOpen(false);
+        }
+      }, { signal });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !isOpen()) return;
+        if (mega.contains(document.activeElement)) button.focus();
+        setOpen(false);
+      }, { signal });
+      document.addEventListener('click', (event) => {
+        if (isOpen() && !this.contains(event.target as Node)) setOpen(false);
+      }, { signal });
+
+      this.addEventListener('focusin', () => this.classList.remove('is-hidden'), { signal });
+
+      let last = scrollY;
+      addEventListener('scroll', () => {
+        const y = Math.max(0, scrollY);
+        if (Math.abs(y - last) < 6) return;
+        const keyboardInside = !!this.querySelector(':focus-visible');
+        this.classList.toggle('is-hidden', y > last && y > 160 && !isOpen() && !keyboardInside);
+        last = y;
+      }, { passive: true, signal });
+    }
+
+    disconnectedCallback() {
+      this.#abort.abort();
+      this.#abort = new AbortController();
+    }
+  }
+  customElements.define('site-header', SiteHeader);
+
+  // The header stays put between pages, so the current link is marked here.
+  function markCurrent() {
+    const path = location.pathname.replace(/\/$/, '');
+    const inShop = /^\/(shop|occasion|saree)(\/|$)/.test(path);
+    document.querySelector('site-header button.nav-link')?.classList.toggle('is-current', inShop);
+    document.querySelectorAll('site-header a.nav-link').forEach((link) => {
+      const current = link.getAttribute('href') === path;
+      link.classList.toggle('is-current', current);
+      if (current) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  markCurrent();
+  document.addEventListener('astro:after-swap', markCurrent);
+</script>

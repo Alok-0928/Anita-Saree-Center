@@ -1,0 +1,98 @@
+---
+import Icon from './Icon.astro';
+
+const messages = [
+  'Free shipping across India above ₹2,999',
+  'Fall and pico done free on every saree',
+  'New arrivals every week',
+];
+---
+
+<top-bar class="on-dark" role="region" aria-label="Store news" transition:persist="top-bar" transition:animate="none">
+  <ul>
+    {messages.map((message, i) => <li class:list={{ 'is-on': i === 0 }}>{message}</li>)}
+  </ul>
+  <button type="button" aria-label="Pause messages">
+    <span class="pause"><Icon name="pause" /></span>
+    <span class="play"><Icon name="play" /></span>
+  </button>
+</top-bar>
+
+<style>
+  top-bar {
+    position: relative;
+    display: block;
+    background: var(--wine);
+    color: #f3e7cf;
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    text-align: center;
+  }
+  ul { display: grid; align-items: center; min-height: 2.75rem; padding: 0.375rem 3rem; }
+  li {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s, visibility 0.5s;
+  }
+  .is-on { opacity: 1; visibility: visible; transition-delay: 0.5s; }
+  button {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    outline-offset: -4px;
+  }
+  button :global(svg) { width: 1rem; height: 1rem; }
+  .play, .is-paused .pause { display: none; }
+  .is-paused .play { display: block; }
+
+  /* Nothing rotates here, so show every message where there is room. */
+  @media (prefers-reduced-motion: reduce) {
+    button { display: none; }
+    @media (min-width: 64rem) {
+      ul { display: flex; justify-content: center; gap: 3rem; }
+      li { opacity: 1; visibility: visible; }
+    }
+  }
+</style>
+
+<script>
+  import { motionAllowed } from '../lib/motion';
+
+  class TopBar extends HTMLElement {
+    #timer?: number;
+
+    #ready = false;
+
+    connectedCallback() {
+      // The bar persists between pages, so it can be attached more than once.
+      if (this.#ready || !motionAllowed()) return;
+      this.#ready = true;
+      const items = [...this.querySelectorAll('li')];
+      const button = this.querySelector('button')!;
+      let index = 0;
+
+      const play = () => {
+        this.#timer = window.setInterval(() => {
+          items[index].classList.remove('is-on');
+          index = (index + 1) % items.length;
+          items[index].classList.add('is-on');
+        }, 5000);
+      };
+
+      button.addEventListener('click', () => {
+        const paused = button.classList.toggle('is-paused');
+        button.setAttribute('aria-label', paused ? 'Play messages' : 'Pause messages');
+        if (paused) clearInterval(this.#timer);
+        else play();
+      });
+      play();
+    }
+  }
+  customElements.define('top-bar', TopBar);
+</script>

@@ -1,0 +1,89 @@
+---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/shop.css';
+import serifFont from '@fontsource/marcellus/files/marcellus-latin-400-normal.woff2?url';
+import sansFont from '@fontsource/mulish/files/mulish-latin-400-normal.woff2?url';
+import Dialog from '../components/Dialog.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Icon from '../components/Icon.astro';
+import MobileMenu from '../components/MobileMenu.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import { store, whatsappLink } from '../config/store';
+import { optimised } from '../lib/images';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Structured data blocks for search engines. */
+  schema?: object[];
+  /** Photo for share cards: "folder/file.jpg". Defaults to the festive banner. */
+  shareImage?: string;
+  type?: 'website' | 'product';
+  noindex?: boolean;
+}
+const { title, description, schema = [], shareImage, type = 'website', noindex = false } = Astro.props;
+const fullTitle = title.includes(store.name) ? title : `${title} | ${store.name}`;
+const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site);
+const image = new URL(
+  shareImage ? await optimised(shareImage, 627, 'jpg') : await optimised('05-Hero-Banners/01-festive-zari-collection.jpg', 1200, 'jpg'),
+  Astro.site,
+);
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content={store.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#4a0d18" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {schema.map((block) => <script is:inline type="application/ld+json" set:html={JSON.stringify(block).replaceAll('<', '\\u003c')} />)}
+    <script is:inline>
+      // Reveal animations start hidden only when motion is allowed. If scripts never load, show everything.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const root = document.documentElement;
+        root.classList.add('motion');
+        addEventListener('load', () => 'ready' in root.dataset || root.classList.remove('motion'));
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <clipPath id="arch" clipPathUnits="objectBoundingBox">
+        <path d="M0 1V.3C0 .235.045.2.105.2.1.135.16.095.235.105.25.055.33.035.4.055.44.045.475.025.5 0 .525.025.56.045.6.055.67.035.75.055.765.105.84.095.9.135.895.2.955.2 1 .235 1 .3V1Z"></path>
+      </clipPath>
+    </svg>
+
+    <Header />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer />
+
+    <a class="whatsapp" href={whatsappLink('Hello, I am looking at your sarees and have a question.')} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><Icon name="chat" /></a>
+
+    <MobileMenu />
+    <SearchDialog />
+    <Dialog id="bag" title="Your bag"><div class="cart" data-cart="drawer"></div></Dialog>
+    <Dialog id="quick-view" title="Quick view" kind="centre" hideTitle><div class="qv" id="quick-view-body"></div></Dialog>
+    <slot name="dialogs" />
+    <div class="toast" id="toast" popover="manual" role="status"></div>
+    <script>import '../scripts/site';</script>
+  </body>
+</html>

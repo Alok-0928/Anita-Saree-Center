@@ -1,0 +1,34 @@
+---
+/* The photo is taller than its frame and moves a little slower than the page. */
+import Photo from './Photo.astro';
+---
+
+<section class="wrap fest-wrap" aria-labelledby="fest-title">
+  <div class="fest">
+    <div class="pic" data-parallax><Photo src="05-Hero-Banners/01-festive-zari-collection.jpg" alt="Three women in orange, pink and mustard sarees with zari borders" sizes="(min-width: 82rem) 1312px, (min-width: 48rem) 96vw, 230vw" widths={[640, 960, 1440, 1983]} /></div>
+    <div class="text">
+      <h2 id="fest-title">Festive Edit</h2>
+      <p>Bright colours and zari borders, for evenings lit by diyas.</p>
+      <a class="btn" href="/occasions/festive" aria-label="Shop now: festive sarees">Shop now</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fest-wrap { padding-block: var(--section); }
+  .fest { position: relative; overflow: hidden; border-radius: var(--r-m); background: var(--blush); box-shadow: var(--shadow-pop); }
+  .pic { aspect-ratio: 5 / 4; overflow: hidden; }
+  .pic :global(img) { width: 100%; height: 116%; max-width: none; object-fit: cover; object-position: 72% 50%; transform: translateY(var(--shift, -7%)); will-change: transform; }
+  .text { padding: 1.5rem 1.5rem 2rem; }
+  h2 { color: var(--maroon); font-size: clamp(2.25rem, 1.4rem + 3vw, 4rem); }
+  p { text-wrap: balance; margin-top: 0.625rem; font-size: var(--t-lg); }
+  .btn { margin-top: 1.5rem; }
+  @media (min-width: 48rem) { .pic { aspect-ratio: 2; } }
+  /* This shape shows the whole photo, so the empty wall on its left stays free for the text. */
+  @media (min-width: 64rem) {
+    .fest { display: grid; align-items: center; aspect-ratio: 2.9; }
+    .pic { position: absolute; inset: 0; aspect-ratio: auto; }
+    .pic :global(img) { object-position: 100% 50%; }
+    .text { position: relative; max-width: 34%; padding: 1rem 0 1rem clamp(1.5rem, 3.5vw, 3.5rem); }
+  }
+</style>

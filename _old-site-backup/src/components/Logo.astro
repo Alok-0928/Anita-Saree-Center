@@ -1,0 +1,33 @@
+<a class="logo" href="/">
+  <img src="/favicon.svg" alt="" width="42" height="42" />
+  <span>
+    <b>Anita</b>
+    <small>Saree Centre</small>
+  </span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    line-height: 1;
+    text-decoration: none;
+  }
+  img { flex: none; width: 2.375rem; height: 2.375rem; }
+  b, small { display: block; white-space: nowrap; }
+  b { font: 400 1.5rem/1 var(--serif); color: var(--maroon); }
+  small {
+    margin-top: 0.3125rem;
+    font: 700 0.625rem/1 var(--sans);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  @media (min-width: 64rem) {
+    img { width: 2.75rem; height: 2.75rem; }
+    b { font-size: 1.75rem; }
+    small { letter-spacing: 0.3em; }
+  }
+</style>

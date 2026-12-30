@@ -1,0 +1,28 @@
+---
+import TextPage from '../components/TextPage.astro';
+import { store } from '../data/store';
+import { inr } from '../lib/format';
+---
+
+<TextPage eyebrow="Help" title="Shipping and exchange" text="How your saree reaches you, and what to do if it isn’t right." description="Sample shipping and exchange policy: dispatch in 2 to 3 days, free shipping above ₹2,999 and exchange within 7 days." sample="Sample policy for this demo. The store will confirm the final terms.">
+  <h2>Shipping</h2>
+  <table>
+    <tbody>
+      <tr><td>Orders above {inr(store.freeShippingFrom)}</td><td>Free</td></tr>
+      <tr><td>Orders below {inr(store.freeShippingFrom)}</td><td>{inr(store.shippingFee)}</td></tr>
+      <tr><td>Dispatch, with fall and pico done</td><td>2 to 3 days</td></tr>
+      <tr><td>Extra time for blouse stitching</td><td>5 to 7 days</td></tr>
+      <tr><td>Delivery across India</td><td>4 to 6 days</td></tr>
+      <tr><td>Cash on delivery</td><td>Up to {inr(store.codLimit)}</td></tr>
+    </tbody>
+  </table>
+  <h2>Exchange</h2>
+  <ul>
+    <li>Exchange within 7 days of delivery.</li>
+    <li>The saree must be unworn, with its tags and original packing.</li>
+    <li>Stitched blouses can’t be exchanged.</li>
+  </ul>
+  <h2>How to exchange</h2>
+  <p>Message us on WhatsApp with your order number and a photo of the saree with its tag, or bring it to the store.</p>
+  <a class="btn btn--line" href="/visit">Find the store</a>
+</TextPage>

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anita Saree Centre — Handpicked sarees from India's looms</title>
+<meta name="claude:search" content="A complete sample website for a saree store with a shop, product pages, cart, wishlist, bridal appointment booking and a reseller section. Shoppers filter sarees by fabric, occasion, colour and price, add blouse stitching and fall-pico, and order by cart or WhatsApp. Maroon, ivory and antique gold design with drawn saree illustrations and zari borders, like a premium Indian ethnic wear boutique site.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbf6ee;--paper:#fffdf8;--ink:#2b1a16;--mute:#7a665f;--line:#eadfce;--maroon:#6e1423;--wine:#4a0d18;--gold:#c9a24b;--gold2:#e9d59b;--teal:#0f5e5c;--rose:#f4e4dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Mulish,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .45em;letter-spacing:.005em}
+h1{font-size:clamp(38px,5.4vw,70px)}h2{font-size:clamp(30px,3.6vw,46px)}h3{font-size:21px}
+a{color:inherit}svg{display:block}.wrap{max-width:1260px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;padding:0 26px;border:1.5px solid var(--maroon);background:var(--maroon);color:#fff;font:700 14.5px Mulish,sans-serif;letter-spacing:.04em;text-decoration:none;cursor:pointer;transition:background .25s,color .25s,transform .25s;border-radius:2px}
+.btn:hover{background:var(--wine);border-color:var(--wine);transform:translateY(-1px)}.btn.line{background:transparent;color:var(--maroon)}.btn.line:hover{background:var(--maroon);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--wine)}.btn.gold:hover{background:var(--gold2)}.btn.sm{min-height:40px;padding:0 16px;font-size:13.5px}
+.mute{color:var(--mute)}.view{display:none}.view.on{display:block;animation:fade .45s ease}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+section{padding:clamp(52px,7vw,96px) 0}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}input,select,textarea{font:16px Mulish,sans-serif;color:var(--ink)}
+.zari{height:14px;background:repeating-linear-gradient(90deg,var(--gold) 0 10px,transparent 10px 14px,var(--gold) 14px 16px,transparent 16px 20px),var(--maroon);opacity:.95}
+.orn{display:flex;align-items:center;gap:14px;color:var(--gold);font-size:13px;letter-spacing:.2em;font-weight:700}.orn::before,.orn::after{content:"";height:1px;width:38px;background:var(--gold)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--wine);color:#f3e7cf;font-size:13.5px;text-align:center;padding:8px 16px}
+header{position:sticky;top:0;z-index:30;background:rgba(251,246,238,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:18px;height:74px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;line-height:1}.logo svg{width:38px;height:38px}
+.logo b{display:block;font:400 25px Marcellus,serif;color:var(--maroon)}.logo small{display:block;font:700 9.5px Mulish;letter-spacing:.32em;color:var(--gold);margin-top:4px}
+nav.main{display:flex;gap:2px;margin-left:auto}nav.main a{padding:10px 12px;text-decoration:none;font-weight:600;font-size:15px;position:relative}
+nav.main a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:1.5px;background:var(--gold);transform:scaleX(0);transition:transform .3s}nav.main a:hover::after,nav.main a.cur::after{transform:scaleX(1)}
+.icon{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--ink)}.icon:hover{background:var(--rose)}.icon svg{width:22px;height:22px}
+.badge{position:absolute;top:3px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--maroon);color:#fff;font:700 11px/19px Mulish;text-align:center;transition:transform .3s}.badge.pop{transform:scale(1.35)}
+.burger{display:none}
+@media(max-width:980px){nav.main{display:none;position:absolute;top:74px;left:0;right:0;flex-direction:column;background:var(--paper);padding:10px 16px 18px;border-bottom:1px solid var(--line)}nav.main.open{display:flex}nav.main a{padding:14px 10px}.burger{display:grid;margin-left:auto}}
+@media(max-width:420px){.logo small{display:none}.logo b{font-size:21px}}
+</style>
+<div class="top">Free shipping across India above ₹2,999 · Fall &amp; pico done free · Video call shopping available</div>
+<header><div class="wrap">
+  <a class="logo" href="#home" aria-label="Anita Saree Centre home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#6e1423"/><path d="M20 7c4 6 9 8 13 9-3 3-4 8-4 13H11c0-5-1-10-4-13 4-1 9-3 13-9Z" fill="none" stroke="#c9a24b" stroke-width="1.4"/><path d="M14 29c0-6 2-10 6-14 4 4 6 8 6 14" fill="none" stroke="#c9a24b" stroke-width="1.2"/><circle cx="20" cy="22" r="1.8" fill="#c9a24b"/></svg><span><b>Anita</b><small>SAREE CENTRE</small></span></a>
+  <nav class="main" id="nav"><a href="#shop">Shop sarees</a><a href="#bridal">Bridal</a><a href="#weaves">Weaves</a><a href="#resellers">Resellers</a><a href="#visit">Visit store</a></nav>
+  <button class="icon burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="icon" id="wishBtn" aria-label="Open wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-8-4.8-8-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8 2.2C20 15.2 12 20 12 20Z"/></svg><span class="badge" id="wbadge">0</span></button>
+  <button class="icon" id="cartBtn" aria-label="Open cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="badge" id="badge">0</span></button>
+</div></header>
+
+<main>
+<!-- ================= HOME ================= -->
+<div class="view" id="v-home">
+<style>
+.hero{background:linear-gradient(180deg,var(--bg),var(--rose));padding:clamp(36px,5vw,64px) 0 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:end}
+.hero .txt{padding-bottom:clamp(40px,6vw,88px)}.hero p.lead{font-size:clamp(17px,1.5vw,20px);color:var(--mute);max-width:31em}.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.arch{position:relative;aspect-ratio:.86;border-radius:999px 999px 0 0;background:var(--maroon);overflow:hidden;border:10px solid var(--paper);border-bottom:0;box-shadow:0 0 0 1px var(--gold) inset}
+.arch svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:34px}.hero .stats b{display:block;font:400 30px Marcellus,serif;color:var(--maroon)}.hero .stats span{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.hero .txt{padding-bottom:0}.arch{max-width:460px;margin:0 auto;width:100%}}
+</style>
+<div class="hero"><div class="wrap">
+  <div class="txt">
+    <div class="orn">HANDPICKED FROM INDIA'S LOOMS</div>
+    <h1 style="margin-top:14px">Six yards of something you'll keep forever.</h1>
+    <p class="lead">Banarasi, Kanjivaram, Paithani, Chanderi and everyday cottons — chosen saree by saree, with fall, pico and blouse stitching done in-house.</p>
+    <div class="cta"><a class="btn" href="#shop">Shop sarees</a><a class="btn line" href="#bridal">Book a bridal appointment</a></div>
+    <div class="stats"><div><b>12+</b><span>weaving traditions</span></div><div><b>Free</b><span>fall &amp; pico</span></div><div><b>7-day</b><span>easy exchange</span></div></div>
+  </div>
+  <div class="arch" aria-hidden="true"><svg id="heroDrape" viewBox="0 0 400 465" preserveAspectRatio="xMidYMid slice"></svg></div>
+</div></div>
+<div class="zari" aria-hidden="true"></div>
+
+<style>
+.fabrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.fab{border:0;padding:0;background:var(--paper);cursor:pointer;text-align:left;font:inherit;color:var(--ink);overflow:hidden;transition:transform .35s,box-shadow .35s}
+.fab:hover{transform:translateY(-4px);box-shadow:0 18px 30px -22px #0008}.fab .sw{height:150px;position:relative;overflow:hidden}.fab .sw svg{width:100%;height:100%;transition:transform .6s}.fab:hover .sw svg{transform:scale(1.07)}
+.fab div.t{padding:14px 16px 16px}.fab b{font:400 21px Marcellus,serif;display:block}.fab span{font-size:13.5px;color:var(--mute)}
+@media(max-width:860px){.fabrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:28px}.head p{margin:0;max-width:30em}
+</style>
+<section><div class="wrap">
+  <div class="head"><div><div class="orn">SHOP BY WEAVE</div><h2 style="margin-top:10px">Every region, its own signature</h2></div><a class="btn line sm" href="#weaves">Read about the weaves</a></div>
+  <div class="fabrics" id="fabrics"></div>
+</div></section>
+
+<style>
+.occ{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:auto auto;gap:16px}
+.oc{position:relative;min-height:220px;border:0;cursor:pointer;color:#fff;text-align:left;padding:24px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;font:inherit}
+.oc:first-child{grid-row:span 2;min-height:456px}.oc svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .8s}.oc:hover svg{transform:scale(1.06)}
+.oc::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 30%,#2b0a10d9)}.oc b,.oc span{position:relative;z-index:2}.oc b{font:400 28px Marcellus,serif}.oc span{font-size:14px;opacity:.85}
+@media(max-width:760px){.occ{grid-template-columns:1fr 1fr}.oc:first-child{grid-column:1/-1;grid-row:auto;min-height:280px}.oc{min-height:180px}}
+</style>
+<section style="background:var(--paper)"><div class="wrap">
+  <div class="head"><div><div class="orn">SHOP BY OCCASION</div><h2 style="margin-top:10px">Dressed for the day that matters</h2></div></div>
+  <div class="occ" id="occ"></div>
+</div></section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.card{display:flex;flex-direction:column;background:var(--paper);transition:transform .35s,box-shadow .35s}.card:hover{transform:translateY(-4px);box-shadow:0 22px 36px -28px #0009}
+.card .pic{position:relative;aspect-ratio:3/4;overflow:hidden;display:block}.card .pic svg{width:100%;height:100%;transition:transform .7s}.card:hover .pic svg{transform:scale(1.05)}
+.card .tag{position:absolute;left:10px;top:10px;background:var(--paper);padding:4px 10px;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--maroon)}
+.card .heart{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:0;background:#fffdf8e6;display:grid;place-items:center;cursor:pointer;color:var(--maroon)}
+.card .heart svg{width:19px;height:19px}.card .heart.on svg path{fill:var(--maroon)}
+.card .qa{position:absolute;left:10px;right:10px;bottom:10px;transform:translateY(130%);transition:transform .35s}.card:hover .qa,.card:focus-within .qa{transform:none}
+.card .body{padding:14px 14px 18px;display:flex;flex-direction:column;gap:4px;flex:1}.card h3{font-size:18px;margin:0}.card h3 a{text-decoration:none}
+.card .sub{font-size:13px;color:var(--mute)}.price{font-weight:700;font-size:16px}.price s{color:var(--mute);font-weight:400;font-size:13.5px;margin-left:6px}.price em{font-style:normal;color:var(--teal);font-size:13px;margin-left:6px}
+.dots{display:flex;gap:5px;margin-top:4px}.dots i{width:14px;height:14px;border-radius:50%;border:1px solid #0002}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card .qa{transform:none;position:static;margin-top:8px}.card .body{padding:10px}.card h3{font-size:16px}}
+</style>
+<section><div class="wrap">
+  <div class="head"><div><div class="orn">NEW ARRIVALS</div><h2 style="margin-top:10px">Fresh off the loom this week</h2></div><a class="btn line sm" href="#shop">View all sarees</a></div>
+  <div class="grid" id="newGrid"></div>
+</div></section>
+
+<style>
+.bridal{background:var(--maroon);color:#f6ead4;overflow:hidden}.bridal .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.bridal p{color:#e5cfb0}.bridal .frame{aspect-ratio:1.05;border:1px solid var(--gold);padding:12px}.bridal .frame svg{width:100%;height:100%}
+.bridal ul{list-style:none;padding:0;margin:22px 0}.bridal li{padding:10px 0;border-bottom:1px solid #ffffff22;display:flex;gap:12px}.bridal li b{color:var(--gold);font:400 18px Marcellus,serif;min-width:2em}
+@media(max-width:860px){.bridal .wrap{grid-template-columns:1fr}}
+</style>
+<section class="bridal"><div class="wrap">
+  <div class="frame" aria-hidden="true"><svg id="bridalArt" viewBox="0 0 400 380"></svg></div>
+  <div><div class="orn">THE BRIDAL ROOM</div><h2 style="margin-top:10px;color:#fff">Your wedding trousseau, chosen with you — not for you.</h2>
+    <p>Sit with our senior stylist in-store or on a video call. We pull silks in your colours and budget, plan every function, and finish blouses and falls before the big day.</p>
+    <ul><li><b>01</b>One-to-one session, 60–90 minutes</li><li><b>02</b>Pieces shortlisted for mehendi, haldi, wedding and reception</li><li><b>03</b>Blouse stitching, tassels and fall finished in-house</li></ul>
+    <a class="btn gold" href="#bridal">Book an appointment</a></div>
+</div></section>
+
+<style>
+.promise{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.promise div{text-align:center;padding:10px}.promise svg{width:46px;height:46px;margin:0 auto 12px}.promise b{display:block;font:400 19px Marcellus,serif;margin-bottom:4px}
+@media(max-width:760px){.promise{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.revs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.rev{background:var(--paper);padding:26px;border-top:3px solid var(--gold)}.rev p{font:400 18px/1.5 Marcellus,serif;margin:10px 0 16px}
+@media(max-width:860px){.revs{grid-template-columns:1fr}}
+.insta{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.insta div{aspect-ratio:1;overflow:hidden}.insta svg{width:100%;height:100%}
+@media(max-width:760px){.insta{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section style="background:var(--paper)"><div class="wrap">
+  <div class="promise">
+    <div><svg viewBox="0 0 46 46" fill="none" stroke="#6e1423" stroke-width="1.5"><path d="M23 5l5 10 11 1.6-8 7.8 1.9 11L23 30l-9.9 5.4 1.9-11-8-7.8L18 15z"/></svg><b>Handpicked quality</b><span class="mute">Every saree checked for weave and colour.</span></div>
+    <div><svg viewBox="0 0 46 46" fill="none" stroke="#6e1423" stroke-width="1.5"><path d="M10 34l26-26M14 12h20v20M8 38h30"/></svg><b>Free fall &amp; pico</b><span class="mute">Finished and ready to wear.</span></div>
+    <div><svg viewBox="0 0 46 46" fill="none" stroke="#6e1423" stroke-width="1.5"><path d="M6 14h22v16H6zM28 19h7l5 6v5H28z"/><circle cx="13" cy="33" r="3"/><circle cx="33" cy="33" r="3"/></svg><b>Ships across India</b><span class="mute">Free above ₹2,999.</span></div>
+    <div><svg viewBox="0 0 46 46" fill="none" stroke="#6e1423" stroke-width="1.5"><path d="M10 23a13 13 0 1 1 4 9.4M10 33v-8h8"/></svg><b>7-day exchange</b><span class="mute">Unworn, with tags.</span></div>
+  </div>
+</div></section>
+<section><div class="wrap">
+  <div class="head"><div><div class="orn">FROM OUR CUSTOMERS</div><h2 style="margin-top:10px">Worn, loved, passed on</h2></div><p class="mute" style="font-size:13.5px">Sample reviews written for this demo — names are fictional.</p></div>
+  <div class="revs" id="revs"></div>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+  <div class="head"><div><div class="orn">@ANITASAREECENTRE</div><h2 style="margin-top:10px">Styled by you</h2></div><span class="mute" style="font-size:13.5px">Sample handle for this demo</span></div>
+  <div class="insta" id="insta"></div>
+</div></section>
+</div>
+
+<!-- ================= SHOP ================= -->
+<div class="view" id="v-shop">
+<style>
+.shop{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:start}
+.filters{position:sticky;top:94px;background:var(--paper);padding:20px;border:1px solid var(--line)}
+.filters h4{margin:18px 0 8px;font-size:12.5px;letter-spacing:.14em;color:var(--maroon);font-weight:700}.filters h4:first-of-type{margin-top:0}
+.filters label{display:flex;align-items:center;gap:10px;padding:5px 0;cursor:pointer;font-size:15px}.filters input[type=checkbox]{width:18px;height:18px;accent-color:var(--maroon)}
+.filters input[type=range]{width:100%;accent-color:var(--maroon)}.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatches button{width:32px;height:32px;border-radius:50%;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--line);cursor:pointer}.swatches button.on{box-shadow:0 0 0 2px var(--maroon)}
+.fhead{display:none}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.toolbar select{min-height:44px;border:1px solid var(--line);padding:0 14px;background:var(--paper)}.fbtn{display:none}
+.empty{background:var(--paper);padding:40px;text-align:center;grid-column:1/-1}.scrim{position:fixed;inset:0;background:#1f0b0e80;z-index:40;opacity:0;pointer-events:none;transition:opacity .3s}.scrim.on{opacity:1;pointer-events:auto}
+@media(max-width:860px){.shop{grid-template-columns:1fr}.fbtn{display:inline-flex}.filters{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:50;max-height:84vh;overflow:auto;transform:translateY(105%);transition:transform .35s;border-radius:18px 18px 0 0}.filters.open{transform:none}.fhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.filters .apply{display:flex!important}}
+</style>
+<section style="padding-top:clamp(30px,4vw,50px)"><div class="wrap">
+  <div class="orn">THE COLLECTION</div><h1 style="font-size:clamp(34px,4.4vw,56px);margin-top:10px">Shop sarees</h1>
+  <p class="mute" id="shopNote" style="margin:-4px 0 26px">Silk, cotton and everything between — filter by what you're dressing for.</p>
+  <div class="shop">
+    <aside class="filters" id="filters" aria-label="Filters">
+      <div class="fhead"><b style="font-size:18px">Filters</b><button class="icon" id="fClose" aria-label="Close filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <h4>FABRIC</h4><div id="fFab"></div>
+      <h4>OCCASION</h4><div id="fOcc"></div>
+      <h4>COLOUR</h4><div class="swatches" id="fCol"></div>
+      <h4>PRICE</h4><input type="range" id="fPrice" min="1500" max="25000" step="500" value="25000" aria-label="Maximum price"><div class="mute" style="font-size:14px">Up to <b id="fPriceV">₹25,000</b></div>
+      <button class="btn line sm" id="fReset" style="margin-top:18px;width:100%">Clear filters</button><button class="btn apply" id="fApply" style="margin-top:10px;width:100%;display:none">Show sarees</button>
+    </aside>
+    <div>
+      <div class="toolbar"><span class="mute" id="count"></span><div style="display:flex;gap:10px"><button class="btn line sm fbtn" id="fOpen">Filters</button>
+        <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="pop">Most loved</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div></div>
+      <div class="grid" id="shopGrid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))"></div>
+    </div>
+  </div>
+</div></section>
+</div>
+
+<!-- ================= PRODUCT ================= -->
+<div class="view" id="v-product">
+<style>
+.pd{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.gal{position:sticky;top:94px;display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px}.thumbs{display:grid;gap:10px;align-content:start}
+.thumbs button{border:1.5px solid transparent;padding:0;background:none;cursor:pointer;aspect-ratio:3/4;overflow:hidden}.thumbs button.on{border-color:var(--maroon)}.thumbs svg{width:100%;height:100%}
+.main-img{aspect-ratio:3/4;overflow:hidden;cursor:zoom-in}.main-img svg{width:100%;height:100%;transition:transform .4s}.main-img.z svg{transform:scale(1.6)}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:12px}.crumb a{text-decoration:none}.crumb a:hover{text-decoration:underline}
+.pprice{font-size:26px;font-weight:700;margin:12px 0 4px}.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);margin:18px 0;border:1px solid var(--line)}
+.specs div{background:var(--paper);padding:10px 14px;font-size:14px}.specs b{display:block;font-size:12px;letter-spacing:.1em;color:var(--mute);font-weight:700}
+.addon{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);background:var(--paper);margin-bottom:8px;cursor:pointer}.addon input{width:18px;height:18px;accent-color:var(--maroon)}.addon span:last-child{margin-left:auto;font-weight:700}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);background:var(--paper)}.qty button{width:44px;height:44px;border:0;background:none;font:600 20px Mulish;cursor:pointer;color:var(--ink)}.qty span{min-width:30px;text-align:center;font-weight:700}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.actions .btn{flex:1 1 150px}.wa{background:#1f7a4d;border-color:#1f7a4d}.wa:hover{background:#17603c;border-color:#17603c}
+.pin{display:flex;gap:8px;margin:6px 0 4px}.pin input{flex:1;min-height:44px;border:1px solid var(--line);padding:0 12px;background:var(--paper)}
+.acc details{border-bottom:1px solid var(--line);padding:14px 0}.acc summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between}.acc summary::after{content:"+";color:var(--gold);font-size:20px}.acc details[open] summary::after{content:"–"}
+@media(max-width:860px){.pd{grid-template-columns:1fr}.gal{position:static;grid-template-columns:1fr}.thumbs{grid-auto-flow:column;grid-template-columns:repeat(4,64px);order:2}}
+</style>
+<section style="padding-top:clamp(26px,4vw,46px)"><div class="wrap" id="pdWrap"></div></section>
+</div>
+
+<!-- ================= BRIDAL ================= -->
+<div class="view" id="v-bridal">
+<style>
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.form .full{grid-column:1/-1}
+.form label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}.form input,.form select,.form textarea{width:100%;min-height:48px;border:1px solid var(--line);padding:10px 14px;background:var(--paper)}
+.form textarea{min-height:110px;resize:vertical}.ok{display:none;background:var(--rose);padding:28px;border-left:3px solid var(--gold)}.ok.on{display:block}
+.slots{display:flex;flex-wrap:wrap;gap:8px}.slots button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font:600 14px Mulish;color:var(--ink)}.slots button.on{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}@media(max-width:600px){.form{grid-template-columns:1fr}}
+</style>
+<section class="bridal" style="padding-bottom:clamp(40px,5vw,64px)"><div class="wrap" style="grid-template-columns:1fr">
+  <div><div class="orn">THE BRIDAL ROOM</div><h1 style="color:#fff;margin-top:12px;font-size:clamp(34px,4.6vw,58px)">Book your trousseau appointment</h1><p style="max-width:40em">Choose in-store or a video call. Share your functions, colours and budget, and your stylist will have pieces ready when you arrive.</p></div>
+</div></section>
+<section><div class="wrap two">
+  <div>
+    <h3>What to expect</h3>
+    <ul style="padding-left:20px;line-height:1.9"><li>60–90 minutes with a senior stylist</li><li>Silks shortlisted for every function in your budget</li><li>Blouse design and measurements in the same visit</li><li>Video call option for families outside the city — sarees are shown on drape</li><li>No booking fee</li></ul>
+    <h3 style="margin-top:28px">Budget guide</h3>
+    <div id="budget"></div>
+  </div>
+  <div>
+    <form class="form" id="bForm">
+      <div><label for="b-name">Bride's name</label><input id="b-name" required autocomplete="name"></div>
+      <div><label for="b-phone">Phone (WhatsApp)</label><input id="b-phone" type="tel" required autocomplete="tel"></div>
+      <div><label for="b-mode">Appointment type</label><select id="b-mode"><option>In-store visit</option><option>Video call</option></select></div>
+      <div><label for="b-date">Preferred date</label><input id="b-date" type="date" required></div>
+      <div class="full"><label>Preferred time</label><div class="slots" id="slots"></div></div>
+      <div><label for="b-wed">Wedding month</label><input id="b-wed" type="month"></div>
+      <div><label for="b-bud">Budget for sarees</label><select id="b-bud"><option>Under ₹25,000</option><option>₹25,000 – ₹75,000</option><option>₹75,000 – ₹2,00,000</option><option>Above ₹2,00,000</option></select></div>
+      <div class="full"><label for="b-msg">Functions &amp; colours you have in mind</label><textarea id="b-msg" placeholder="e.g. Haldi in yellow, wedding in red Kanjivaram, reception in pastel"></textarea></div>
+      <div class="full"><button class="btn" type="submit">Request appointment</button></div>
+    </form>
+    <div class="ok" id="bOk"><h3>Appointment requested.</h3><p class="mute" style="margin:0">On a live site the store would confirm your slot on WhatsApp. This demo doesn't send or store anything.</p></div>
+  </div>
+</div></section>
+</div>
+
+<!-- ================= WEAVES ================= -->
+<div class="view" id="v-weaves">
+<style>
+.wv{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:24px;align-items:center;padding:24px 0;border-bottom:1px solid var(--line)}.wv .sw{height:130px;overflow:hidden}.wv .sw svg{width:100%;height:100%}
+.wv small{color:var(--gold);font-weight:700;letter-spacing:.14em}@media(max-width:760px){.wv{grid-template-columns:1fr;gap:10px}}
+</style>
+<section><div class="wrap">
+  <div class="orn">THE WEAVES</div><h1 style="font-size:clamp(34px,4.4vw,56px);margin-top:10px">Know what you're wearing</h1>
+  <p class="mute" style="max-width:42em;margin-bottom:24px">A short guide to the sarees we stock — where they're woven, how they feel, and when to wear them.</p>
+  <div id="weaveList" style="border-top:1.5px solid var(--maroon)"></div>
+</div></section>
+</div>
+
+<!-- ================= RESELLERS ================= -->
+<div class="view" id="v-resellers">
+<style>
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tier{background:var(--paper);padding:24px;border-top:3px solid var(--gold)}.tier .d{font:400 46px/1 Marcellus,serif;color:var(--maroon)}
+@media(max-width:760px){.tiers{grid-template-columns:1fr}}
+</style>
+<section style="background:var(--paper)"><div class="wrap two" style="align-items:center">
+  <div><div class="orn">FOR RESELLERS &amp; BOUTIQUES</div><h1 style="font-size:clamp(34px,4.4vw,56px);margin-top:12px">Stock our sarees in your boutique or online store.</h1>
+    <p class="mute">Wholesale pricing from 10 pieces, catalogue photos you can use, and dispatch within 48 hours. Popular with Instagram sellers and boutique owners across India.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><a class="btn" href="#resellers" data-jump="rForm">Apply as a reseller</a><button class="btn line" type="button" data-demo="The wholesale catalogue isn't included in this demo.">Download catalogue</button></div></div>
+  <div class="arch" style="max-width:420px;margin-left:auto;width:100%;aspect-ratio:1" aria-hidden="true"><svg id="stackArt" viewBox="0 0 400 400"></svg></div>
+</div></section>
+<section><div class="wrap">
+  <h2>Wholesale pricing</h2><p class="mute" style="margin-bottom:22px">Discount on our retail price, across any mix of sarees.</p>
+  <div class="tiers"><div class="tier"><span class="mute" style="font-weight:700">10–24 pieces</span><div class="d">20% off</div><p class="mute" style="margin:8px 0 0">Mix fabrics and colours freely.</p></div>
+  <div class="tier"><span class="mute" style="font-weight:700">25–99 pieces</span><div class="d">30% off</div><p class="mute" style="margin:8px 0 0">Plus free product photos for your store.</p></div>
+  <div class="tier"><span class="mute" style="font-weight:700">100+ pieces</span><div class="d">40% off</div><p class="mute" style="margin:8px 0 0">Dedicated account manager and credit terms.</p></div></div>
+</div></section>
+<section style="padding-top:0"><div class="wrap" style="max-width:860px">
+  <h2>Reseller application</h2>
+  <form class="form" id="rForm" style="margin-top:20px">
+    <div><label for="r-name">Your name</label><input id="r-name" required autocomplete="name"></div>
+    <div><label for="r-biz">Boutique / store name</label><input id="r-biz" required autocomplete="organization"></div>
+    <div><label for="r-city">City</label><input id="r-city" required autocomplete="address-level2"></div>
+    <div><label for="r-phone">WhatsApp number</label><input id="r-phone" type="tel" required autocomplete="tel"></div>
+    <div><label for="r-type">You sell through</label><select id="r-type"><option>Physical boutique</option><option>Instagram / WhatsApp</option><option>Own website</option><option>Marketplaces</option></select></div>
+    <div><label for="r-gst">GST number <span class="mute">(optional)</span></label><input id="r-gst" maxlength="15"></div>
+    <div class="full"><label for="r-msg">Fabrics you're interested in</label><textarea id="r-msg"></textarea></div>
+    <div class="full"><button class="btn" type="submit">Send application</button></div>
+  </form>
+  <div class="ok" id="rOk"><h3>Application received.</h3><p class="mute" style="margin:0">On a live site the wholesale team would call you within one working day. This demo doesn't send anything.</p></div>
+</div></section>
+</div>
+
+<!-- ================= VISIT ================= -->
+<div class="view" id="v-visit">
+<style>.map{aspect-ratio:1.3;background:var(--rose);position:relative;overflow:hidden}.map svg{width:100%;height:100%}
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}.faq summary{cursor:pointer;font-weight:700;font-size:16.5px;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::after{content:"+";color:var(--gold);font-size:22px}.faq details[open] summary::after{content:"–"}.faq p{margin:10px 0 0;color:var(--mute)}</style>
+<section><div class="wrap two">
+  <div><div class="orn">VISIT US</div><h1 style="font-size:clamp(34px,4.4vw,56px);margin-top:10px">Come drape them in person.</h1>
+    <p class="mute">Our store is arranged by weave, with a quiet bridal room on the first floor. Walk in any day, or book a time so a stylist is ready for you.</p>
+    <div style="background:var(--paper);padding:22px;margin-top:18px;display:grid;gap:14px;border-left:3px solid var(--gold)">
+      <div><b>Address</b><br>Main Market Road, Your City — 000 000</div>
+      <div><b>Hours</b><br>Mon–Sun, 10:30 am – 9:00 pm</div>
+      <div><b>Phone &amp; WhatsApp</b><br>+91 90000 00000 · hello@anitasareecentre.example</div>
+    </div>
+    <p class="mute" style="font-size:13.5px;margin-top:10px">Sample address and contact details for this demo — replace with the store's real details.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn" href="#bridal">Book a visit</a><button class="btn line" type="button" data-demo="On the live site this opens directions in Google Maps.">Get directions</button></div></div>
+  <div class="map" aria-hidden="true"><svg viewBox="0 0 520 400"><rect width="520" height="400" fill="#f4e4dc"/><path d="M0 120h520M0 260h520M140 0v400M360 0v400" stroke="#fffdf8" stroke-width="18"/><path d="M0 190h520M250 0v400" stroke="#fffdf8" stroke-width="8"/><rect x="40" y="20" width="80" height="80" fill="#ead7cc"/><rect x="160" y="140" width="70" height="100" fill="#ead7cc"/><rect x="380" y="280" width="110" height="90" fill="#ead7cc"/><circle cx="300" cy="300" r="60" fill="#d9e7dc"/><g transform="translate(250 190)"><path d="M0-46c-18 0-30 13-30 29 0 22 30 47 30 47s30-25 30-47c0-16-12-29-30-29Z" fill="#6e1423"/><circle cy="-18" r="10" fill="#c9a24b"/></g></svg></div>
+</div></section>
+<section style="background:var(--paper)"><div class="wrap two"><div><h2>Good to know</h2><p class="mute">Questions we hear every day at the counter.</p></div><div class="faq" id="faq"></div></div></section>
+</div>
+</main>
+
+<style>
+footer{background:var(--wine);color:#e9d8bd;padding:56px 0 26px}footer .cols{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:28px}
+footer a{display:block;color:#d9c3a1;text-decoration:none;padding:5px 0}footer a:hover{color:#fff}footer b{color:var(--gold);font-weight:700;letter-spacing:.08em;font-size:13px}
+footer small{display:block;margin-top:40px;padding-top:18px;border-top:1px solid #ffffff22;color:#b99f84}
+.news{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.news input{flex:1 1 180px;min-height:46px;border:1px solid #ffffff33;background:#ffffff10;color:#fff;padding:0 14px}
+@media(max-width:760px){footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}footer .cols>div:first-child{grid-column:1/-1}}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);background:var(--paper);z-index:60;transform:translateX(105%);transition:transform .38s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}.dhead{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.ship{padding:14px 20px;background:var(--rose);font-size:14px}.bar{height:6px;background:#fff;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--maroon);transition:width .4s}
+.items{flex:1;overflow:auto;padding:8px 20px}.ci{display:grid;grid-template-columns:66px minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.ci .th{height:88px;overflow:hidden}.ci .th svg{width:100%;height:100%}.ci .rm{border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;font:13px Mulish;padding:6px 0}.ci .qty button{width:34px;height:34px;font-size:17px}
+.dfoot{padding:18px 20px;border-top:1px solid var(--line)}.dfoot .row{display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin-bottom:10px}
+.done{display:none;font-weight:600;color:var(--maroon)}.done.on{display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,220%);opacity:0;visibility:hidden;background:var(--ink);color:#fff;padding:12px 20px;border-radius:2px;font-size:14.5px;z-index:80;transition:all .35s;max-width:calc(100% - 32px);text-align:center}.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+</style>
+<div class="zari" aria-hidden="true"></div>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><div style="font:400 30px Marcellus,serif;color:#fff">Anita Saree Centre</div><p style="color:#cdb593;max-width:24em">Handpicked sarees from India's looms, finished and ready to wear.</p>
+      <form class="news" id="nForm"><label for="n-mail" style="position:absolute;left:-9999px">Email</label><input id="n-mail" type="email" placeholder="Email for new arrivals" required autocomplete="email"><button class="btn gold sm" type="submit">Join</button></form><p class="done" id="nOk" style="color:var(--gold2);margin-top:10px">You're in. New arrivals land in your inbox first.</p></div>
+    <div><b>SHOP</b><a href="#shop" data-fab="Banarasi">Banarasi</a><a href="#shop" data-fab="Kanjivaram">Kanjivaram</a><a href="#shop" data-fab="Cotton">Cotton</a><a href="#shop" data-occ="Wedding">Wedding</a><a href="#shop" data-occ="Office">Office wear</a></div>
+    <div><b>HELP</b><a href="#visit" data-jump="faq">Shipping &amp; exchange</a><a href="#visit" data-jump="faq">Blouse stitching</a><a href="#visit">Visit store</a></div>
+    <div><b>STORE</b><a href="#bridal">Bridal appointment</a><a href="#weaves">Weave guide</a><a href="#resellers">Resellers</a></div>
+  </div>
+  <small>Sample website for a demo — sarees, prices, address and contact details are placeholders. Built by Kreative Studio.</small>
+</div></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Cart" aria-hidden="true">
+  <div class="dhead"><h3 style="margin:0" id="dTitle">Your bag</h3><button class="icon" id="dClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="ship" id="ship"></div><div class="items" id="items"></div><div class="dfoot" id="dfoot"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),inr=n=>'₹'+Math.round(n).toLocaleString('en-IN'),FREE=2999;
+/* ---------- data ---------- */
+const S=[
+ {id:'rani-banarasi',n:'Rani Pink Katan Silk Banarasi',fab:'Banarasi',occ:['Wedding','Festive'],col:'Pink',b:'#c2185b',bd:'#c9a24b',m:'butta',p:12499,mrp:14999,pop:96,isNew:1,d:'Pure katan silk woven in Varanasi with real zari buttis across the body and a heavy floral pallu.',w:'Handloom · Varanasi'},
+ {id:'peacock-kanjivaram',n:'Peacock Blue Kanjivaram with Temple Border',fab:'Kanjivaram',occ:['Wedding'],col:'Blue',b:'#0f5e7a',bd:'#d4a43a',m:'temple',p:21999,mrp:24999,pop:99,isNew:0,d:'Heavy mulberry silk with a contrast mustard korvai temple border and checked pallu.',w:'Handloom · Kanchipuram'},
+ {id:'ivory-chanderi',n:'Ivory Chanderi with Gold Butti',fab:'Chanderi',occ:['Festive','Office'],col:'Ivory',b:'#efe3c8',bd:'#c9a24b',m:'dot',p:4299,mrp:4999,pop:88,isNew:1,d:'Featherlight silk-cotton Chanderi with tiny gold buttis — elegant for pujas and day functions.',w:'Handloom · Madhya Pradesh'},
+ {id:'mustard-paithani',n:'Mustard Paithani with Peacock Pallu',fab:'Paithani',occ:['Wedding','Festive'],col:'Yellow',b:'#d49a14',bd:'#7a1f5c',m:'peacock',p:18499,mrp:19999,pop:93,isNew:0,d:'Silk Paithani with a magenta border and the classic peacock-and-lotus pallu.',w:'Handloom · Yeola, Maharashtra'},
+ {id:'red-bandhani',n:'Red Gajji Silk Bandhani',fab:'Bandhani',occ:['Wedding','Festive'],col:'Red',b:'#b3141c',bd:'#e3b547',m:'bandhani',p:7999,mrp:8999,pop:90,isNew:1,d:'Hand-tied dots on lustrous gajji silk with a zari border — the Gujarati bridal favourite.',w:'Hand-tied · Kutch'},
+ {id:'green-organza',n:'Bottle Green Floral Organza',fab:'Organza',occ:['Party','Festive'],col:'Green',b:'#1e5b3f',bd:'#e7c98a',m:'floral',p:3499,mrp:3999,pop:85,isNew:1,d:'Sheer organza with hand-painted florals and a scalloped embroidered border.',w:'Powerloom · Surat'},
+ {id:'navy-kota',n:'Navy Kota Doria Cotton',fab:'Cotton',occ:['Office','Daily'],col:'Blue',b:'#1d2b5c',bd:'#d9c38b',m:'check',p:1899,mrp:2199,pop:80,isNew:0,d:'Airy Kota Doria with its signature square checks. Breathable for long workdays.',w:'Handloom · Kota, Rajasthan'},
+ {id:'lavender-georgette',n:'Lavender Sequin Georgette',fab:'Georgette',occ:['Party'],col:'Purple',b:'#9b86c4',bd:'#e8e0f0',m:'sequin',p:3299,mrp:3799,pop:87,isNew:1,d:'Flowing georgette with scattered sequins and a shimmer border — made for sangeet nights.',w:'Powerloom · Surat'},
+ {id:'maroon-patola',n:'Maroon Rajkot Patola Silk',fab:'Patola',occ:['Wedding','Festive'],col:'Maroon',b:'#6e1423',bd:'#e0b44e',m:'patola',p:15999,mrp:17499,pop:89,isNew:0,d:'Single ikat Rajkot patola with geometric elephant and parrot motifs.',w:'Handloom · Rajkot'},
+ {id:'mint-linen',n:'Mint Handloom Linen',fab:'Linen',occ:['Office','Daily'],col:'Green',b:'#a9d3c0',bd:'#d4c8a8',m:'stripe',p:2799,mrp:3199,pop:82,isNew:1,d:'Soft handloom linen with silver tissue stripes on the pallu. Gets softer with every wash.',w:'Handloom · Bhagalpur'},
+ {id:'black-tussar',n:'Black Tussar with Kantha',fab:'Tussar',occ:['Party','Office'],col:'Black',b:'#1d1715',bd:'#c9a24b',m:'kantha',p:6499,mrp:7499,pop:84,isNew:0,d:'Textured tussar silk with hand kantha embroidery along the border.',w:'Handloom · Bhagalpur'},
+ {id:'lemon-mul',n:'Lemon Mul Cotton Daily Wear',fab:'Cotton',occ:['Daily'],col:'Yellow',b:'#f1dd6b',bd:'#7c9a3a',m:'stripe',p:1499,mrp:1699,pop:78,isNew:0,d:'Super-soft mul cotton with a thin green border. Your easiest everyday drape.',w:'Handloom · Bengal'},
+ {id:'coral-tant',n:'Coral Bengal Tant',fab:'Cotton',occ:['Daily','Festive'],col:'Pink',b:'#ef7a5f',bd:'#2b1a16',m:'dot',p:1799,mrp:1999,pop:81,isNew:1,d:'Crisp tant cotton from Shantipur with woven motifs on a contrast border.',w:'Handloom · Shantipur'},
+ {id:'gold-tissue',n:'Gold Tissue Banarasi',fab:'Banarasi',occ:['Wedding','Party'],col:'Gold',b:'#cfae63',bd:'#8a1a2b',m:'butta',p:13999,mrp:15499,pop:91,isNew:0,d:'Shimmering tissue Banarasi with a maroon border — reception-ready.',w:'Handloom · Varanasi'},
+ {id:'onion-chiffon',n:'Onion Pink Printed Chiffon',fab:'Chiffon',occ:['Party','Daily'],col:'Pink',b:'#e7b6b8',bd:'#fff4ee',m:'floral',p:2199,mrp:2499,pop:83,isNew:1,d:'Light chiffon with a soft floral print and lace border. Easy to drape, easy to carry.',w:'Powerloom · Surat'},
+ {id:'wine-kanjivaram',n:'Wine Kanjivaram with Gold Zari',fab:'Kanjivaram',occ:['Wedding','Festive'],col:'Maroon',b:'#5b0f22',bd:'#d4a43a',m:'temple',p:19499,mrp:21999,pop:95,isNew:0,d:'Deep wine silk with an all-over gold zari jaal and a rich temple pallu.',w:'Handloom · Kanchipuram'}
+];
+const COLS={Pink:'#d64a7f',Blue:'#1d4f8a',Ivory:'#efe3c8',Yellow:'#e0b324',Red:'#b3141c',Green:'#2f7a55',Purple:'#9b86c4',Maroon:'#6e1423',Black:'#1d1715',Gold:'#cfae63'};
+const WEAVES=[['Banarasi','Varanasi, Uttar Pradesh','Silk woven with gold and silver zari in Mughal-inspired florals. Heavy, regal and made for weddings.','#8a1a2b','#c9a24b','butta'],['Kanjivaram','Kanchipuram, Tamil Nadu','Thick mulberry silk with contrast borders joined by the korvai technique. Lasts for generations.','#0f5e7a','#d4a43a','temple'],['Paithani','Yeola, Maharashtra','Tapestry-woven silk with peacock and lotus pallus. The pride of a Maharashtrian wardrobe.','#d49a14','#7a1f5c','peacock'],['Chanderi','Chanderi, Madhya Pradesh','Sheer silk-cotton with fine buttis. Light, graceful and perfect for day functions.','#efe3c8','#c9a24b','dot'],['Bandhani','Kutch, Gujarat','Thousands of tiny hand-tied dots dyed in bright colours. Festive and joyful.','#b3141c','#e3b547','bandhani'],['Patola','Patan & Rajkot, Gujarat','Ikat silk where threads are dyed before weaving into geometric patterns.','#6e1423','#e0b44e','patola'],['Kota Doria','Kota, Rajasthan','Airy cotton-silk with signature square checks. Cool for Indian summers.','#1d2b5c','#d9c38b','check'],['Tant','Shantipur, West Bengal','Crisp handloom cotton with woven borders — Bengal\'s everyday classic.','#ef7a5f','#2b1a16','dot']];
+const byId=id=>S.find(s=>s.id===id);
+
+/* ---------- saree drawing ---------- */
+const motif=(m,x,y,c)=>({butta:`<path d="M${x} ${y-5}c3 2 3 6 0 8c-3-2-3-6 0-8Z" fill="${c}"/>`,dot:`<circle cx="${x}" cy="${y}" r="2.2" fill="${c}"/>`,temple:`<path d="M${x-5} ${y+4}l5-8 5 8z" fill="${c}"/>`,peacock:`<circle cx="${x}" cy="${y}" r="3.4" fill="none" stroke="${c}" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="1.2" fill="${c}"/>`,bandhani:`<circle cx="${x}" cy="${y}" r="1.6" fill="#fff8"/><circle cx="${x+5}" cy="${y+3}" r="1.6" fill="#fff8"/><circle cx="${x-4}" cy="${y+4}" r="1.6" fill="#fff8"/>`,floral:`<g fill="${c}" opacity=".85"><circle cx="${x}" cy="${y-3}" r="2.4"/><circle cx="${x+3}" cy="${y}" r="2.4"/><circle cx="${x}" cy="${y+3}" r="2.4"/><circle cx="${x-3}" cy="${y}" r="2.4"/></g>`,sequin:`<circle cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`,patola:`<path d="M${x} ${y-5}l5 5-5 5-5-5z" fill="none" stroke="${c}" stroke-width="1.3"/>`,check:'',stripe:'',kantha:`<path d="M${x-6} ${y}h12" stroke="${c}" stroke-width="1" stroke-dasharray="2 2"/>`}[m]||'');
+function saree(s,view=0){
+  const b=s.b,bd=s.bd,id='p'+s.id+view;let body='',pat='';
+  if(s.m==='check')pat=`<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0h16v16" fill="none" stroke="${bd}" stroke-width="1" opacity=".55"/></pattern>`;
+  else if(s.m==='stripe')pat=`<pattern id="${id}" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 0v22" stroke="${bd}" stroke-width="3" opacity=".5"/></pattern>`;
+  else pat=`<pattern id="${id}" width="26" height="26" patternUnits="userSpaceOnUse">${motif(s.m,13,13,bd)}</pattern>`;
+  const border=(x,y,w,h,v)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${bd}"/><rect x="${v?x+w/2-1:x}" y="${v?y:y+h/2-1}" width="${v?2:w}" height="${v?h:2}" fill="${b}" opacity=".5"/>`;
+  if(view===0){ // folded stack with pallu fan, 300x400
+    body=`<rect width="300" height="400" fill="${s.bg||'#f4e9dc'}"/><ellipse cx="150" cy="352" rx="118" ry="12" fill="#0002"/>
+    <path d="M40 120 Q150 70 260 120 L262 320 Q150 300 38 320Z" fill="${b}"/><path d="M40 120 Q150 70 260 120 L262 320 Q150 300 38 320Z" fill="url(#${id})"/>
+    <path d="M38 300 Q150 282 262 300 L262 332 Q150 314 38 332Z" fill="${bd}"/><path d="M38 312 Q150 295 262 312" stroke="${b}" stroke-width="2" fill="none" opacity=".6"/>
+    <path d="M40 120 Q150 70 260 120 L256 150 Q150 104 44 150Z" fill="${bd}" opacity=".95"/>
+    <path d="M150 92 L120 300 M150 92 L180 300 M150 92 L95 305 M150 92 L205 305" stroke="#0001" stroke-width="10"/>
+    <path d="M60 330 Q150 316 240 330 L240 344 Q150 330 60 344Z" fill="${b}"/><path d="M60 344 Q150 330 240 344 L240 352 Q150 338 60 352Z" fill="${bd}"/>`;
+  } else if(view===1){ // flat pallu
+    body=`<rect width="300" height="400" fill="${b}"/><rect width="300" height="400" fill="url(#${id})"/><rect x="0" y="230" width="300" height="170" fill="${bd}" opacity=".18"/>${border(0,0,26,400,1)}${border(274,0,26,400,1)}
+    <g stroke="${bd}" stroke-width="2" fill="none" opacity=".9">${[0,1,2,3].map(i=>`<path d="M40 ${250+i*36} Q150 ${228+i*36} 260 ${250+i*36}"/>`).join('')}</g>${[60,110,150,190,240].map((x,i)=>motif(s.m==='check'||s.m==='stripe'?'butta':s.m,x,330+(i%2)*20,bd)).join('')}`;
+  } else { // drape on hanger
+    body=`<rect width="300" height="400" fill="#f4e9dc"/><path d="M90 40h120" stroke="#8a6a3a" stroke-width="5" stroke-linecap="round"/><path d="M150 18v22" stroke="#8a6a3a" stroke-width="3"/>
+    <path d="M92 44 L70 360 Q110 372 150 360 Q190 372 230 360 L208 44Z" fill="${b}"/><path d="M92 44 L70 360 Q110 372 150 360 Q190 372 230 360 L208 44Z" fill="url(#${id})"/>
+    <path d="M70 340 Q110 352 150 340 Q190 352 230 340 L230 360 Q190 372 150 360 Q110 372 70 360Z" fill="${bd}"/>
+    <path d="M120 44 L110 350 M180 44 L190 350" stroke="#0002" stroke-width="12"/><path d="M92 44 L74 330" stroke="${bd}" stroke-width="10"/>`;
+  }
+  return `<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${s.n}"><defs>${pat}</defs>${body}</svg>`;
+}
+const off=s=>Math.round((1-s.p/s.mrp)*100);
+const card=s=>`<article class="card"><div class="pic">${`<a href="#product-${s.id}" aria-label="${s.n}" style="display:block;height:100%">${saree(s,2)}</a>`}${s.isNew?'<span class="tag">NEW</span>':''}<button class="heart ${wish.includes(s.id)?'on':''}" data-wish="${s.id}" aria-label="Add to wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20s-8-4.8-8-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8 2.2C20 15.2 12 20 12 20Z"/></svg></button><div class="qa"><button class="btn sm" style="width:100%" data-add="${s.id}">Add to bag</button></div></div><div class="body"><span class="sub">${s.fab} · ${s.w.split(' · ')[0]}</span><h3><a href="#product-${s.id}">${s.n}</a></h3><span class="price">${inr(s.p)}<s>${inr(s.mrp)}</s><em>${off(s)}% off</em></span></div></article>`;
+
+/* ---------- state ---------- */
+let cart=[],wish=[];try{cart=JSON.parse(localStorage.getItem('asc-cart')||'[]').filter(i=>byId(i.id));wish=JSON.parse(localStorage.getItem('asc-wish')||'[]').filter(byId)}catch(e){}
+const save=()=>{try{localStorage.setItem('asc-cart',JSON.stringify(cart));localStorage.setItem('asc-wish',JSON.stringify(wish))}catch(e){}};
+
+/* ---------- home ---------- */
+$('heroDrape').innerHTML=(()=>{const s=byId('rani-banarasi');return `<defs><pattern id="hp" width="30" height="30" patternUnits="userSpaceOnUse">${motif('butta',15,15,'#e9c46a')}</pattern></defs><rect width="400" height="465" fill="#6e1423"/><path d="M110 40h180" stroke="#c9a24b" stroke-width="6" stroke-linecap="round"/>
+<path d="M114 46 L70 470 L330 470 L286 46Z" fill="#c2185b"/><path d="M114 46 L70 470 L330 470 L286 46Z" fill="url(#hp)"/><path d="M114 46 L96 470 M286 46 L304 470" stroke="#c9a24b" stroke-width="20"/>
+<path d="M114 46 L96 470 M286 46 L304 470" stroke="#8a1a2b" stroke-width="3"/><path d="M160 46 L150 470 M240 46 L250 470" stroke="#0002" stroke-width="16"/>
+<g fill="none" stroke="#e9c46a" stroke-width="2.4">${[0,1,2,3].map(i=>`<path d="M100 ${330+i*30} Q200 ${312+i*30} 300 ${330+i*30}"/>`).join('')}</g>`})();
+const FAB=[['Banarasi','Zari-woven Varanasi silk'],['Kanjivaram','Temple-border South silk'],['Paithani','Peacock pallus from Yeola'],['Chanderi','Featherlight silk-cotton'],['Bandhani','Hand-tied dots of Kutch'],['Organza','Sheer, modern, floral'],['Cotton','Everyday handlooms'],['Georgette','Flowing party drapes']];
+$('fabrics').innerHTML=FAB.map(([f,t])=>{const s=S.find(x=>x.fab===f);return `<button class="fab" data-fab="${f}"><div class="sw">${saree(s,1)}</div><div class="t"><b>${f}</b><span>${t}</span></div></button>`}).join('');
+const OCC=[['Wedding','Silks for the big day','peacock-kanjivaram'],['Festive','Pujas, Diwali, family functions','mustard-paithani'],['Party','Sangeet and reception nights','lavender-georgette'],['Office','Crisp, light, all-day comfort','navy-kota'],['Daily','Soft cottons you\'ll reach for','lemon-mul']];
+$('occ').innerHTML=OCC.map(([o,t,id])=>`<button class="oc" data-occ="${o}">${saree(byId(id),1)}<b>${o}</b><span>${t}</span></button>`).join('');
+$('newGrid').innerHTML=S.filter(s=>s.isNew).slice(0,8).map(card).join('');
+$('revs').innerHTML=[['Priya K.','Nagpur','Bought a Paithani for my sister\'s wedding. The colour was exactly like the video call, and the fall was already done.'],['Sneha D.','Pune','Their Kota Doria sarees are my office uniform now. Light, crisp and they last through the monsoon.'],['Meera J.','Indore','The bridal appointment was relaxed — no pressure. We planned all four functions in one evening.']].map(([n,c,t])=>`<div class="rev"><span style="color:var(--gold);letter-spacing:2px">★★★★★</span><p>“${t}”</p><b>${n}</b> <span class="mute">· ${c}</span></div>`).join('');
+$('insta').innerHTML=['rani-banarasi','green-organza','mustard-paithani','coral-tant','gold-tissue','red-bandhani'].map((id,i)=>`<div>${saree(byId(id),i%2?2:1)}</div>`).join('');
+$('bridalArt').innerHTML=`<rect width="400" height="380" fill="#4a0d18"/>`+['peacock-kanjivaram','red-bandhani','wine-kanjivaram'].map((id,i)=>`<g transform="translate(${20+i*120} ${30+(i===1?-10:10)}) scale(.4 .82)">${saree(byId(id),2).replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`).join('');
+$('stackArt').innerHTML=`<rect width="400" height="400" fill="#6e1423"/>`+['gold-tissue','navy-kota','red-bandhani','mint-linen','rani-banarasi'].map((id,i)=>{const s=byId(id);return `<rect x="70" y="${280-i*44}" width="260" height="40" rx="4" fill="${s.b}"/><rect x="70" y="${308-i*44}" width="260" height="8" fill="${s.bd}"/>`}).join('')+`<rect x="70" y="320" width="260" height="6" fill="#0003"/>`;
+
+/* ---------- shop ---------- */
+const F={fab:new Set(),occ:new Set(),col:new Set(),max:25000,sort:'new'};
+const FABS=[...new Set(S.map(s=>s.fab))],OCCS=['Wedding','Festive','Party','Office','Daily'];
+const box=(v,set)=>`<label><input type="checkbox" data-f="${set}" value="${v}" ${F[set].has(v)?'checked':''}> ${v} <span class="mute" style="margin-left:auto;font-size:13px">${S.filter(s=>set==='fab'?s.fab===v:s.occ.includes(v)).length}</span></label>`;
+function shop(){
+  $('fFab').innerHTML=FABS.map(v=>box(v,'fab')).join('');$('fOcc').innerHTML=OCCS.map(v=>box(v,'occ')).join('');
+  $('fCol').innerHTML=Object.entries(COLS).map(([n,c])=>`<button style="background:${c}" class="${F.col.has(n)?'on':''}" data-col="${n}" aria-label="${n}" aria-pressed="${F.col.has(n)}" title="${n}"></button>`).join('');
+  $('fPrice').value=F.max;$('fPriceV').textContent=inr(F.max);$('sort').value=F.sort;
+  let L=S.filter(s=>(!F.fab.size||F.fab.has(s.fab))&&(!F.occ.size||s.occ.some(o=>F.occ.has(o)))&&(!F.col.size||F.col.has(s.col))&&s.p<=F.max);
+  L.sort((a,b)=>F.sort==='low'?a.p-b.p:F.sort==='high'?b.p-a.p:F.sort==='pop'?b.pop-a.pop:(b.isNew-a.isNew)||b.pop-a.pop);
+  $('count').textContent=`${L.length} saree${L.length===1?'':'s'}`;$('fApply').textContent=`Show ${L.length} saree${L.length===1?'':'s'}`;
+  $('shopGrid').innerHTML=L.length?L.map(card).join(''):`<div class="empty"><h3>No sarees match these filters</h3><p class="mute">Try another colour or a higher price.</p><button class="btn sm" data-reset>Clear filters</button></div>`;
+}
+$('filters').addEventListener('change',e=>{const f=e.target.dataset.f;if(f){e.target.checked?F[f].add(e.target.value):F[f].delete(e.target.value);shop()}});
+$('filters').addEventListener('click',e=>{const c=e.target.closest('[data-col]');if(c){const n=c.dataset.col;F.col.has(n)?F.col.delete(n):F.col.add(n);shop()}});
+$('fPrice').addEventListener('input',e=>{F.max=+e.target.value;shop()});$('sort').addEventListener('change',e=>{F.sort=e.target.value;shop()});
+const reset=()=>{F.fab.clear();F.occ.clear();F.col.clear();F.max=25000;shop()};$('fReset').addEventListener('click',reset);
+const sheet=o=>{$('filters').classList.toggle('open',o);scrim(o)};$('fOpen').addEventListener('click',()=>sheet(true));$('fClose').addEventListener('click',()=>sheet(false));$('fApply').addEventListener('click',()=>sheet(false));
+
+/* ---------- product ---------- */
+const ADD={blouse:[ 'Blouse stitching (standard)',650],tassel:['Pallu tassels (latkans)',250],gift:['Gift box & note',150]};
+let cur={id:null,v:0,q:1,ad:new Set()};
+function product(id){
+  const s=byId(id);if(!s){location.hash='shop';return}
+  if(cur.id!==id)cur={id,v:0,q:1,ad:new Set()};
+  const extra=[...cur.ad].reduce((a,k)=>a+ADD[k][1],0),unit=s.p+extra;
+  const rel=S.filter(x=>x.id!==id&&(x.fab===s.fab||x.occ.some(o=>s.occ.includes(o)))).slice(0,4);
+  document.title=s.n+' — Anita Saree Centre';
+  $('pdWrap').innerHTML=`<div class="crumb"><a href="#home">Home</a> / <a href="#shop" data-fab="${s.fab}">${s.fab}</a> / ${s.n}</div>
+  <div class="pd"><div class="gal"><div class="thumbs">${[0,1,2].map(v=>`<button class="${v===cur.v?'on':''}" data-view="${v}" aria-label="View ${v+1}">${saree(s,v)}</button>`).join('')}</div><div class="main-img" id="mainImg" title="Click to zoom">${saree(s,cur.v)}</div></div>
+  <div><span class="mute" style="font-weight:700;font-size:13px;letter-spacing:.1em">${s.fab.toUpperCase()} · ${s.w.toUpperCase()}</span><h1 style="font-size:clamp(30px,3.6vw,44px);margin-top:8px">${s.n}</h1>
+   <div class="pprice">${inr(unit*cur.q)} <s class="mute" style="font-size:16px;font-weight:400">${inr(s.mrp)}</s> <span style="color:var(--teal);font-size:15px">${off(s)}% off</span></div><span class="mute" style="font-size:13.5px">Inclusive of taxes · Fall &amp; pico free</span>
+   <p style="font-size:16.5px;margin:14px 0 0">${s.d}</p>
+   <div class="specs"><div><b>FABRIC</b>${s.fab}</div><div><b>WEAVE</b>${s.w}</div><div><b>LENGTH</b>5.5 m + 0.8 m blouse</div><div><b>OCCASION</b>${s.occ.join(', ')}</div></div>
+   <b style="font-size:14px;display:block;margin-bottom:8px">Add finishing</b>${Object.entries(ADD).map(([k,[n,p]])=>`<label class="addon"><input type="checkbox" data-addon="${k}" ${cur.ad.has(k)?'checked':''}><span>${n}</span><span>+ ${inr(p)}</span></label>`).join('')}
+   <div style="display:flex;align-items:center;gap:14px;margin-top:14px"><b style="font-size:14px">Quantity</b><div class="qty"><button data-q="-1" aria-label="Decrease">−</button><span>${cur.q}</span><button data-q="1" aria-label="Increase">+</button></div></div>
+   <div class="actions"><button class="btn" data-addcur>Add to bag</button><button class="btn wa" data-wa>Order on WhatsApp</button><button class="btn line" data-wish="${s.id}" style="flex:0 0 auto">${wish.includes(s.id)?'Saved':'Save'}</button></div>
+   <b style="font-size:14px">Check delivery</b><div class="pin"><input id="pinIn" inputmode="numeric" maxlength="6" placeholder="Enter PIN code" aria-label="PIN code"><button class="btn line sm" data-pin>Check</button></div><div class="mute" id="pinOut" style="font-size:14px;min-height:22px"></div>
+   <div class="acc"><details open><summary>Saree details</summary><p class="mute">${s.d} Colour may vary slightly due to the handwoven nature and screen settings.</p></details><details><summary>Care</summary><p class="mute">${/Cotton|Linen/.test(s.fab)?'Gentle hand wash in cold water separately for the first wash, dry in shade.':'Dry clean only. Store wrapped in muslin and refold every few months to protect the zari.'}</p></details><details><summary>Shipping &amp; exchange</summary><p class="mute">Ships in 2–3 days with fall and pico done. Blouse stitching adds 5–7 days. Exchange within 7 days if unworn with tags.</p></details></div>
+  </div></div>
+  <div class="head" style="margin-top:56px"><h2 style="font-size:clamp(26px,3vw,36px);margin:0">You may also like</h2></div><div class="grid">${rel.map(card).join('')}</div>`;
+}
+$('pdWrap').addEventListener('click',e=>{
+  const s=byId(cur.id),t=e.target.closest('button');
+  if(e.target.closest('#mainImg')){e.target.closest('#mainImg').classList.toggle('z');return}
+  if(!t)return;
+  if(t.dataset.view){cur.v=+t.dataset.view;product(cur.id)}
+  else if(t.dataset.q){cur.q=Math.max(1,Math.min(10,cur.q+ +t.dataset.q));product(cur.id)}
+  else if('addcur' in t.dataset)add(s.id,cur.q,[...cur.ad]);
+  else if('wa' in t.dataset)toast('On the live site this opens WhatsApp with the saree details filled in.');
+  else if('pin' in t.dataset){const v=$('pinIn').value.trim();$('pinOut').textContent=/^[1-9]\d{5}$/.test(v)?`Delivery to ${v} in 4–6 days. Free shipping above ₹2,999.`:'Please enter a valid 6-digit PIN code.'}
+});
+$('pdWrap').addEventListener('change',e=>{const k=e.target.dataset.addon;if(k){e.target.checked?cur.ad.add(k):cur.ad.delete(k);product(cur.id)}});
+
+/* ---------- cart & wishlist ---------- */
+let mode='cart';
+const linePrice=i=>byId(i.id).p+(i.ad||[]).reduce((a,k)=>a+ADD[k][1],0);
+function add(id,q=1,ad=[]){const key=id+'|'+ad.slice().sort().join(','),f=cart.find(i=>i.id+'|'+(i.ad||[]).slice().sort().join(',')===key);f?f.q=Math.min(10,f.q+q):cart.push({id,q,ad});save();render();const b=$('badge');b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),300);toast(`${byId(id).n} added to your bag`)}
+function toggleWish(id){wish.includes(id)?wish=wish.filter(x=>x!==id):wish.push(id);save();render();document.querySelectorAll(`[data-wish="${id}"]`).forEach(b=>{b.classList.toggle('on',wish.includes(id));if(b.classList.contains('btn'))b.textContent=wish.includes(id)?'Saved':'Save'});toast(wish.includes(id)?'Saved to wishlist':'Removed from wishlist')}
+function render(){
+  const n=cart.reduce((a,i)=>a+i.q,0),sub=cart.reduce((a,i)=>a+linePrice(i)*i.q,0),left=FREE-sub;$('badge').textContent=n;$('wbadge').textContent=wish.length;
+  if(mode==='wish'){$('dTitle').textContent='Wishlist';$('ship').style.display='none';
+    $('items').innerHTML=wish.length?wish.map(id=>{const s=byId(id);return `<div class="ci"><a class="th" href="#product-${id}">${saree(s,2)}</a><div><b style="font-size:15px">${s.n}</b><div class="mute" style="font-size:13.5px">${inr(s.p)}</div><button class="rm" data-unwish="${id}">Remove</button></div><button class="btn sm" data-add="${id}">Add</button></div>`}).join(''):'<div style="text-align:center;padding:48px 10px"><h3>No saved sarees yet</h3><p class="mute">Tap the heart on any saree to save it here.</p></div>';$('dfoot').innerHTML='';return}
+  $('dTitle').textContent='Your bag';$('ship').style.display='';
+  $('ship').innerHTML=(sub===0?'Free shipping on orders above ₹2,999':left>0?`Add <b>${inr(left)}</b> more for free shipping`:'<b>Free shipping unlocked.</b>')+`<div class="bar"><i style="width:${Math.min(100,sub/FREE*100)}%"></i></div>`;
+  $('items').innerHTML=cart.length?cart.map((i,x)=>{const s=byId(i.id);return `<div class="ci"><a class="th" href="#product-${s.id}">${saree(s,2)}</a><div><b style="font-size:15px">${s.n}</b><div class="mute" style="font-size:13px">${(i.ad||[]).map(k=>ADD[k][0]).join(' · ')||'Fall & pico included'}</div><div style="display:flex;align-items:center;gap:12px;margin-top:6px"><div class="qty"><button data-ci="${x}" data-d="-1" aria-label="Decrease">−</button><span>${i.q}</span><button data-ci="${x}" data-d="1" aria-label="Increase">+</button></div><button class="rm" data-rm="${x}">Remove</button></div></div><b>${inr(linePrice(i)*i.q)}</b></div>`}).join(''):'<div style="text-align:center;padding:48px 10px"><h3>Your bag is empty</h3><p class="mute">Start with our new arrivals.</p><a class="btn sm" href="#shop" data-close>Shop sarees</a></div>';
+  $('dfoot').innerHTML=cart.length?`<div class="row"><span>Subtotal</span><span>${inr(sub)}</span></div><p class="mute" style="font-size:13px;margin:-4px 0 12px">Shipping ${left>0?'₹99':'free'} · COD available</p><button class="btn" style="width:100%" id="checkout">Checkout</button><button class="btn wa" style="width:100%;margin-top:8px" data-wacart>Order on WhatsApp</button><p class="done" id="coMsg" style="margin-top:12px;font-size:14px">This is a demo checkout — no payment is taken and no order is placed.</p>`:'';
+}
+$('items').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.rm){cart.splice(+t.dataset.rm,1)}else if(t.dataset.ci){const i=cart[+t.dataset.ci];i.q+= +t.dataset.d;if(i.q<1)cart.splice(+t.dataset.ci,1)}else if(t.dataset.unwish){toggleWish(t.dataset.unwish);return}else return;save();render()});
+$('dfoot').addEventListener('click',e=>{if(e.target.id==='checkout')$('coMsg').classList.add('on');if(e.target.closest('[data-wacart]'))toast('On the live site this opens WhatsApp with your bag details.')});
+function scrim(o){$('scrim').classList.toggle('on',o)}
+function drawer(o,m){if(m){mode=m;render()}$('drawer').classList.toggle('open',o);$('drawer').setAttribute('aria-hidden',!o);scrim(o);if(o)$('dClose').focus()}
+$('cartBtn').addEventListener('click',()=>drawer(true,'cart'));$('wishBtn').addEventListener('click',()=>drawer(true,'wish'));$('dClose').addEventListener('click',()=>drawer(false));
+$('scrim').addEventListener('click',()=>{drawer(false);sheet(false)});addEventListener('keydown',e=>{if(e.key==='Escape'){drawer(false);sheet(false)}});
+let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)}
+
+/* ---------- bridal / weaves / visit ---------- */
+$('slots').innerHTML=['11:00 am','1:00 pm','3:30 pm','5:30 pm','7:30 pm'].map((t,i)=>`<button type="button" class="${i===2?'on':''}" data-slot="${t}">${t}</button>`).join('');
+$('slots').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(b){$('slots').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}});
+try{const d=new Date();d.setDate(d.getDate()+1);$('b-date').min=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}catch(e){}
+$('budget').innerHTML=[['Haldi & mehendi','₹4,000 – ₹12,000','Bandhani, organza, Chanderi',30],['Wedding ceremony','₹15,000 – ₹75,000+','Kanjivaram, Banarasi, Paithani',100],['Reception','₹8,000 – ₹25,000','Tissue Banarasi, georgette, organza',55]].map(([a,b,c,w])=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${a}</b><span>${b}</span></div><div class="bar" style="background:var(--rose)"><i style="width:${w}%"></i></div><span class="mute" style="font-size:13.5px">${c}</span></div>`).join('');
+$('weaveList').innerHTML=WEAVES.map(([n,r,d,b,bd,m])=>`<div class="wv"><div class="sw">${saree({id:'w'+n,n,b,bd,m},1)}</div><div><small>${r.toUpperCase()}</small><h3 style="margin:.3em 0">${n}</h3><p class="mute" style="margin:0">${d}</p></div><a class="btn line sm" href="#shop" data-fab="${n==='Kota Doria'||n==='Tant'?'Cotton':n}">Shop ${n==='Kota Doria'||n==='Tant'?'cotton':n}</a></div>`).join('');
+$('faq').innerHTML=[['Do you do fall, pico and blouse stitching?','Fall and pico are done free on every saree. Blouse stitching is available for ₹650 (standard) and takes 5–7 extra days; designer blouses are quoted in-store.'],['How long does delivery take?','Sarees ship in 2–3 days. Delivery takes 4–6 days across India. Shipping is free above ₹2,999.'],['What is your exchange policy?','Exchange within 7 days of delivery if the saree is unworn, with tags and original packing. Stitched blouses can\'t be exchanged.'],['Is cash on delivery available?','Yes, COD is available on orders up to ₹15,000.'],['Can I see a saree on video before buying?','Yes. Book a video call from the bridal page or message us on WhatsApp — we show the drape, border and pallu live.'],['Are your silks pure?','Each silk saree comes with its weave and fabric details on the tag. Ask in-store for silk mark details on eligible pieces.']].map(([q,a],i)=>`<details ${i?'':'open'}><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+/* ---------- forms ---------- */
+const sent=(f,o)=>$(f).addEventListener('submit',e=>{e.preventDefault();$(f).style.display='none';$(o).classList.add('on')});sent('bForm','bOk');sent('rForm','rOk');sent('nForm','nOk');
+
+/* ---------- global ---------- */
+let pendingJump=null;
+document.addEventListener('click',e=>{
+  const w=e.target.closest('[data-wish]');if(w){e.preventDefault();toggleWish(w.dataset.wish);return}
+  const a=e.target.closest('[data-add]');if(a){add(a.dataset.add);return}
+  const f=e.target.closest('[data-fab]');if(f){F.fab.clear();F.occ.clear();F.col.clear();F.max=25000;F.fab.add(f.dataset.fab);if(location.hash!=='#shop')location.hash='shop';shop()}
+  const o=e.target.closest('[data-occ]');if(o){F.fab.clear();F.occ.clear();F.col.clear();F.max=25000;F.occ.add(o.dataset.occ);if(location.hash!=='#shop')location.hash='shop';shop()}
+  if(e.target.closest('[data-reset]'))reset();
+  const m=e.target.closest('[data-demo]');if(m)toast(m.dataset.demo);
+  const j=e.target.closest('[data-jump]');if(j){pendingJump=j.dataset.jump;if(location.hash==='#'+j.getAttribute('href').slice(1)){e.preventDefault();$(pendingJump).scrollIntoView({behavior:'smooth'});pendingJump=null}}
+  if(e.target.closest('[data-close]'))drawer(false);
+});
+const V=['home','shop','product','bridal','weaves','resellers','visit'],T={home:'Anita Saree Centre — Handpicked sarees from India\'s looms',shop:'Shop sarees — Anita Saree Centre',bridal:'Bridal appointment — Anita Saree Centre',weaves:'Weave guide — Anita Saree Centre',resellers:'Resellers — Anita Saree Centre',visit:'Visit store — Anita Saree Centre'};
+function route(){
+  const h=location.hash.slice(1)||'home',v=h.startsWith('product-')?'product':V.includes(h)?h:'home';
+  V.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('nav.main a').forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+v));
+  $('nav').classList.remove('open');$('burger').setAttribute('aria-expanded','false');drawer(false);sheet(false);
+  if(v==='product')product(h.slice(8));else document.title=T[v];if(v==='shop')shop();
+  const jt=pendingJump;pendingJump=null;setTimeout(()=>{const el=jt&&$(jt);el?el.scrollIntoView({behavior:'smooth'}):scrollTo(0,0)},jt?60:0);
+}
+addEventListener('hashchange',route);
+$('burger').addEventListener('click',()=>{const o=$('nav').classList.toggle('open');$('burger').setAttribute('aria-expanded',o)});
+render();shop();route();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

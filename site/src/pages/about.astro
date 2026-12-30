@@ -1,0 +1,40 @@
+---
+import Arch from '../components/Arch.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Photo from '../components/Photo.astro';
+import { breadcrumbSchema } from '../lib/jsonLd';
+import Base from '../layouts/Base.astro';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'About us', href: '/about' }];
+---
+
+<Base title="About us" description="Anita Saree Centre is a saree shop that picks each design with care and finishes every saree with free fall and pico." schema={[breadcrumbSchema(crumbs, Astro.site!)]} shareImage="02-Model-Photos/07-mint-embroidered-georgette.jpg">
+  <div class="wrap page">
+    <Breadcrumbs crumbs={crumbs} />
+    <div class="grid">
+      <div class="text">
+        <h1>A saree shop that likes to help you choose</h1>
+        <p class="lead">Buying a saree should feel like sitting down with someone who knows sarees, pulls out three and says, “this one is you”.</p>
+        <p>That is how we run Anita Saree Centre. We keep a small range and look at every design the way you would: how the colour sits in daylight, how the fabric falls, whether the border will still please you next year.</p>
+        <p>Then we finish it. Fall and pico are done free on every saree, so it reaches you ready to wear. If you want a blouse stitched, tassels added or the whole thing gift wrapped, just say so.</p>
+        <p>You order on WhatsApp because we like talking to you. Ask for another photo, check a colour, tell us the occasion. We are happy to help.</p>
+        <p class="to-confirm">[Shop’s own story to be added by the client: who Anita is, how the shop began, and where it is.]</p>
+        <div class="cta"><a class="btn" href="/shop">See the sarees</a><a class="text-link" href="/visit">Visit or message us</a></div>
+      </div>
+      <div class="pics" data-reveal>
+        <Arch><Photo src="02-Model-Photos/07-mint-embroidered-georgette.jpg" alt="Mint green embroidered georgette saree, model view" sizes="(min-width: 60rem) 440px, 90vw" eager /></Arch>
+        <Photo src="03-Fabric-Closeups/07-mint-embroidered-georgette.jpg" alt="Close-up of the same saree’s sequin flower and beaded border" sizes="220px" class="inset" />
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page { padding-block: 1.25rem var(--section); }
+  .grid { display: grid; gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: center; margin-top: 1rem; }
+  .text { display: grid; gap: 1.125rem; max-width: 38rem; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: 0.5rem; }
+  .pics { position: relative; max-width: 28rem; width: 100%; justify-self: center; padding-bottom: 2rem; }
+  .pics :global(.arch) { aspect-ratio: 3 / 4; }
+  .pics :global(.inset) { position: absolute; left: -0.5rem; bottom: 0; width: 38%; border-radius: var(--r-m); border: 5px solid var(--ivory); }
+  @media (min-width: 60rem) { .grid { grid-template-columns: 1.15fr 1fr; } }
+</style>

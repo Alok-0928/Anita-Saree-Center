@@ -1,0 +1,23 @@
+---
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { whatsappLink } from '../config/store';
+import { faq } from '../data/faq';
+import { breadcrumbSchema, faqSchema } from '../lib/jsonLd';
+import Base from '../layouts/Base.astro';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Questions', href: '/faq' }];
+---
+
+<Base title="Questions about orders, shipping and stitching" description="Answers about shipping, exchange, free fall and pico, blouse stitching, cash on delivery and saree care." schema={[faqSchema(faq), breadcrumbSchema(crumbs, Astro.site!)]}>
+  <div class="wrap page">
+    <Breadcrumbs crumbs={crumbs} />
+    <h1>Good questions</h1>
+    <div class="list">{faq.map(({ q, a }, i) => <details class="accordion" open={i === 0}><summary>{q}</summary><div><p>{a}</p></div></details>)}</div>
+    <p>Something else? <a href={whatsappLink('Hello, I have a question.')} target="_blank" rel="noopener">Ask us on WhatsApp</a>.</p>
+  </div>
+</Base>
+
+<style>
+  .page { max-width: 54rem; padding-block: 1.25rem var(--section); }
+  h1 { margin-top: 0.75rem; }
+  .list { margin-block: 1.5rem 2rem; }
+</style>

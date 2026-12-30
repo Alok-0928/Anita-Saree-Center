@@ -1,0 +1,186 @@
+---
+/* Banner slider. Text sits on the empty left side of each photo; on phones and tablets the photo is on top.
+   The photos are 2.5 wide to 1 high and so is the box, so nothing is cropped.
+   The gold bar is the clock: when its animation ends, the next slide comes in. */
+import { store } from '../config/store';
+import Photo from './Photo.astro';
+
+const slides = [
+  {
+    image: '05-Hero-Banners/01-festive-zari-collection.jpg',
+    alt: 'Three women in orange, pink and mustard sarees with zari borders',
+    title: ['Colours that walk', 'in before you do'],
+    text: 'Shaded georgettes and bandhani, bordered in zari, for weddings and festive days.',
+    link: { href: '/occasions/festive', label: 'Shop festive sarees' },
+  },
+  {
+    image: '05-Hero-Banners/02-pastel-stonework-collection.jpg',
+    alt: 'Four folded pastel sarees with scalloped stone borders',
+    title: ['Soft pastels,', 'a little sparkle'],
+    text: 'Crushed chiffon with stone-set scalloped edges, in lavender, aqua, pista and rose gold.',
+    link: { href: '/collections/shringar-stone', label: 'See Shringar Stone' },
+    textWidth: 'min(23rem, 26vw)', // the folded sarees reach further left in this photo
+  },
+  {
+    image: '05-Hero-Banners/03-embroidered-georgette-collection.jpg',
+    alt: 'Three women in powder blue, bottle green and rani pink georgette sarees',
+    title: ['Light to wear,', 'lovely up close'],
+    text: 'Georgettes with sequin flowers, beaded edges and neat squares of stone work.',
+    link: { href: '/occasions/party', label: 'Shop party sarees' },
+  },
+];
+---
+
+<section class="hero" data-hero aria-roledescription="carousel" aria-label="Featured collections" style={`--slide-time: ${store.heroSlideSeconds}s`}>
+  <div class="slides">
+    {slides.map((s, i) => {
+      const Title = i === 0 ? 'h1' : 'h2';
+      return (
+        <div class:list={['slide', { 'is-on': i === 0 }]} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} inert={i > 0} style={{ '--text-width': s.textWidth }}>
+          <div class="pic"><Photo src={s.image} alt={s.alt} sizes="(min-width: 48rem) 100vw, 160vw" widths={[640, 960, 1440, 1983]} eager={i === 0} /></div>
+          <div class="wrap">
+            <div class="text">
+              <Title class="title">{s.title.map((line, n) => <><span class="mask"><span style={`--n:${n}`}>{line}</span></span>{' '}</>)}</Title>
+              <p class="lead up">{s.text}</p>
+              <div class="cta up"><a class="btn" href={s.link.href}>{s.link.label}</a>{i === 0 && <a class="text-link" href="/shop">All sarees</a>}</div>
+            </div>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+  <div class="controls">
+    <div>
+      {slides.map((s, i) => <button type="button" data-dot={i} aria-label={`Slide ${i + 1}: ${s.title.join(' ')}`} aria-current={i === 0 ? 'true' : undefined}><i></i></button>)}
+      <button type="button" class="pause" data-pause aria-label="Pause slides"><i></i></button>
+    </div>
+    <span class="bar" aria-hidden="true"><i data-bar></i></span>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; background: var(--blush); }
+  .slides { display: grid; overflow: hidden; }
+  .slide { grid-area: 1 / 1; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity 0.7s var(--ease), visibility 0.7s; }
+  .slide.is-on { opacity: 1; visibility: visible; }
+  /* Phones: the empty wall on the left of the photo is left out, all three models stay in. */
+  .pic { aspect-ratio: 16 / 10; overflow: hidden; }
+  .pic :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: right top; transform-origin: center 30%; }
+  .text { padding-block: 1.5rem 4.75rem; }
+  .title { font: 400 var(--t-h1) / 1.08 var(--serif); }
+  /* Each line slides up from behind its own edge. The padding leaves room for letters like y and p. */
+  .mask { display: block; overflow: hidden; padding-bottom: 0.16em; margin-bottom: -0.16em; }
+  .mask > span { display: block; }
+  .lead { margin-top: 0.875rem; color: var(--ink); }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: 1.5rem; }
+
+  .controls { position: absolute; bottom: 0.75rem; inset-inline: 0; display: grid; justify-items: center; gap: 0.25rem; }
+  .controls > div { display: flex; }
+  .controls button { display: grid; place-items: center; width: 2.25rem; height: 2.5rem; padding: 0; border: 0; background: none; }
+  .controls [data-dot] i { width: 0.5rem; height: 0.5rem; border: 1.5px solid var(--maroon); border-radius: var(--r-pill); transition: background-color 0.3s; }
+  .controls [aria-current] i { background: var(--maroon); }
+  .pause i { width: 9px; height: 11px; border: solid var(--maroon); border-width: 0 2.5px; }
+  .pause.is-paused i { width: 0; height: 0; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent var(--maroon); }
+  .bar { width: 9rem; height: 2px; background: rgb(110 20 35 / 0.16); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; }
+
+  /* A slide that is leaving keeps its zoom, so it does not jump while it fades. */
+  :global(.motion) .slide:is(.is-on, .is-leaving) .pic :global(img) { animation: ken-burns var(--slide-time) linear forwards; }
+  :global(.motion) .slide.is-on .mask > span { animation: line-up 0.65s var(--ease) calc(var(--n) * 0.1s) backwards; }
+  :global(.motion) .slide.is-on .up { animation: fade-up 0.5s var(--ease) 0.2s backwards; }
+  :global(.motion) .slide.is-on .cta { animation-delay: 0.3s; }
+  :global(.motion) .bar i.is-running { animation: fill var(--slide-time) linear forwards; }
+  :global(.motion) .hero.is-held .pic :global(img), :global(.motion) .hero.is-held .bar i { animation-play-state: paused; }
+  :global(.motion) .hero.is-away .mask > span, :global(.motion) .hero.is-away .up, :global(.motion) .hero.is-away .pic :global(img) { animation: none; }
+  @keyframes ken-burns { to { transform: scale(1.04); } }
+  @keyframes line-up { from { transform: translateY(105%); } }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(0.75rem); } }
+  @keyframes fill { to { transform: scaleX(1); } }
+
+  @media (min-width: 48rem) {
+    .pic { aspect-ratio: 2.5; }
+    .pic :global(img) { object-position: center top; }
+  }
+  @media (min-width: 64rem) {
+    .slide { position: relative; justify-content: center; width: 100%; aspect-ratio: 2.5; }
+    .pic { position: absolute; inset: 0; aspect-ratio: auto; }
+    .wrap { position: relative; }
+    .text { max-width: var(--text-width, min(29rem, 35vw)); padding-block: 1.25rem 4.25rem; }
+    .title { font-size: clamp(2rem, 0.9rem + 3vw, 3.75rem); }
+    @media (max-width: 74.99rem) { .title { font-size: 2.375rem; } }
+    .lead { font-size: clamp(1rem, 0.8rem + 0.5vw, 1.25rem); }
+    .controls { justify-items: start; inset-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2)) auto; bottom: 1.25rem; }
+    .controls > div { margin-left: -0.75rem; }
+  }
+</style>
+
+<script>
+  import { $, $$, motionOk } from '../scripts/dom';
+
+  const hero = $('[data-hero]')!;
+  const slides = $$('.slide', hero);
+  const dots = $$('[data-dot]', hero);
+  const pause = $('[data-pause]', hero)!;
+  const bar = $('[data-bar]', hero)!;
+  const mouse = matchMedia('(hover: hover)').matches; // a tap leaves :hover on for good
+  let index = 0;
+  let paused = false;
+
+  /** The bar, and so the slider, waits while the visitor is using the banner or cannot see it. */
+  const hold = () => hero.classList.toggle('is-held', paused || hero.classList.contains('is-away') || (mouse && hero.matches(':hover')) || !!$(':focus-visible', hero));
+  const restartBar = () => {
+    bar.classList.remove('is-running');
+    void bar.offsetWidth; // makes the browser start the animation again
+    bar.classList.add('is-running');
+    hold();
+  };
+  const go = (next: number) => {
+    const old = slides[index];
+    index = (next + slides.length) % slides.length;
+    slides.forEach((s, i) => {
+      s.classList.toggle('is-on', i === index);
+      s.classList.remove('is-leaving');
+      s.inert = i !== index;
+    });
+    if (old !== slides[index]) {
+      old.classList.add('is-leaving');
+      setTimeout(() => old.classList.remove('is-leaving'), 750);
+    }
+    dots.forEach((d, i) => (i === index ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    restartBar();
+  };
+  const showPause = () => {
+    pause.classList.toggle('is-paused', paused);
+    pause.setAttribute('aria-label', paused ? 'Play slides' : 'Pause slides');
+    hold();
+  };
+
+  bar.addEventListener('animationend', () => go(index + 1));
+  dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+  pause.addEventListener('click', () => {
+    paused = !paused;
+    showPause();
+    if (!paused) restartBar(); // the slide gets its full time again; the zoom goes on from where it stopped
+  });
+  for (const type of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) hero.addEventListener(type, () => requestAnimationFrame(hold));
+
+  let startX = 0;
+  hero.addEventListener('touchstart', (e) => (startX = e.touches[0].clientX), { passive: true });
+  hero.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
+  });
+
+  // Fully off screen: stop. Back again: the text and zoom play from the start.
+  new IntersectionObserver(([entry]) => {
+    const away = !entry.isIntersecting;
+    if (away === hero.classList.contains('is-away')) return;
+    hero.classList.toggle('is-away', away);
+    if (away) hold();
+    else restartBar();
+  }).observe(hero);
+
+  pause.hidden = bar.parentElement!.hidden = !motionOk();
+  showPause();
+  restartBar();
+</script>

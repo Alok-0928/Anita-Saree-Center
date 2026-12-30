@@ -1,0 +1,38 @@
+---
+// Simple reading page for policies and help.
+import PageHead from './PageHead.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  text: string;
+  description: string;
+  /** Adds the "sample policy" notice. */
+  sample?: string;
+}
+const { eyebrow, title, text, description, sample } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="wrap">
+    <PageHead eyebrow={eyebrow} title={title} text={text} />
+    <div class="prose">
+      {sample && <p class="sample">{sample}</p>}
+      <slot />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .wrap { max-width: 58rem; padding-block: clamp(2.5rem, 5vw, 5rem) var(--section); }
+  .prose { margin-top: var(--s6); }
+  .prose :global(h2) { margin: var(--s7) 0 var(--s4); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); }
+  .prose :global(p:not(.sample):not(details p)) { max-width: 42em; margin-bottom: var(--s4); }
+  .prose :global(ul), .prose :global(ol) { margin: 0; padding: 0; list-style: none; }
+  .prose :global(li) { padding-block: var(--s3); border-bottom: 1px solid var(--line); }
+  .prose :global(table) { width: 100%; border-collapse: collapse; }
+  .prose :global(:is(th, td)) { padding: var(--s3) var(--s4) var(--s3) 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .prose :global(:is(th, td):last-child) { padding-right: 0; text-align: right; font-weight: 700; }
+  .prose :global(td small) { display: block; font-size: var(--text-sm); color: var(--muted); }
+</style>

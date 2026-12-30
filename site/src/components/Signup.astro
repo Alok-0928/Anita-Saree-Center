@@ -1,0 +1,49 @@
+---
+/* Demo form: nothing is sent or saved. Connect it to a real list before launch. */
+---
+
+<section class="signup on-dark" aria-labelledby="signup-title">
+  <div class="wrap">
+    <div>
+      <h2 id="signup-title">First look, on WhatsApp</h2>
+      <p>Leave your number and we will tell you when new sarees arrive.</p>
+    </div>
+    <form data-signup novalidate>
+      <label for="signup-phone">WhatsApp number</label>
+      <div>
+        <input class="input" id="signup-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number" aria-describedby="signup-msg" />
+        <button class="btn btn--gold" type="submit">Keep me posted</button>
+      </div>
+      <p id="signup-msg" role="status">Demo form: your number is not sent or saved.</p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .signup { background: var(--maroon); color: var(--paper); }
+  .wrap { display: grid; gap: 1.5rem 4rem; align-items: center; padding-block: clamp(2.5rem, 5vw, 4.5rem); }
+  h2 + p { margin-top: 0.5rem; color: #f3e3d8; }
+  label { font-weight: 700; font-size: var(--t-sm); }
+  form div { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 0.375rem 0.5rem; }
+  .input { flex: 1 1 14rem; width: auto; color: var(--ink); }
+  form p { font-size: var(--t-sm); color: #f3e3d8; }
+  @media (min-width: 48rem) { .wrap { grid-template-columns: 1fr 1fr; } }
+</style>
+
+<script>
+  import { $ } from '../scripts/dom';
+  import { isPhone } from '../lib/validate';
+
+  const form = $<HTMLFormElement>('[data-signup]')!;
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = $<HTMLInputElement>('input', form)!;
+    const ok = isPhone(input.value);
+    input.setAttribute('aria-invalid', String(!ok));
+    $('#signup-msg')!.textContent = ok
+      ? 'Thank you! This is a demo, so your number was not sent or saved.'
+      : 'Enter a 10-digit mobile number, like 98765 43210.';
+    if (ok) form.reset();
+    else input.focus();
+  });
+</script>

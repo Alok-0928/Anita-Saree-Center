@@ -1,0 +1,157 @@
+---
+import EmptyState from './EmptyState.astro';
+---
+
+<bag-panel>
+  <div class="ship"><p data-ship></p><div class="bar"><i></i></div></div>
+  <div class="lines" data-lines data-lenis-prevent></div>
+  <div class="empty"><EmptyState title="Your bag is empty" text="Start with our new arrivals." /></div>
+  <div class="foot">
+    <dl>
+      <div><dt>Subtotal</dt><dd data-subtotal></dd></div>
+      <div><dt>Shipping</dt><dd data-shipping></dd></div>
+      <div class="total"><dt>Total</dt><dd data-total></dd></div>
+    </dl>
+    <p class="note" data-cod></p>
+    <button class="btn" type="button" data-checkout>Checkout</button>
+    <button class="btn btn--whatsapp" type="button" data-demo="On the live site this opens WhatsApp with your bag details.">Order on WhatsApp</button>
+    <p class="note demo" data-checkout-note hidden>This is a demo checkout. No payment is taken and no order is placed.</p>
+  </div>
+  <p class="sr-only" role="status" data-live></p>
+</bag-panel>
+
+<style is:global>
+  bag-panel, wish-panel { display: flex; flex-direction: column; height: 100%; }
+  bag-panel:not(.is-empty) .empty,
+  bag-panel.is-empty :is(.lines, .foot),
+  wish-panel:not(.is-empty) .empty,
+  wish-panel.is-empty .lines { display: none; }
+
+  bag-panel .ship { padding: 0.875rem var(--s5); background: var(--rose); font-size: var(--text-sm); }
+  bag-panel .bar { height: 4px; margin-top: 0.5rem; background: var(--paper); }
+  bag-panel .bar i { display: block; height: 100%; background: var(--maroon); transform-origin: left; transition: transform 0.6s var(--ease); }
+
+  .lines { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-inline: var(--s5); }
+  .line {
+    display: grid;
+    grid-template-columns: 4.75rem 1fr auto;
+    gap: 0.25rem var(--s4);
+    padding-block: var(--s4);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--text-sm);
+    line-height: 1.45;
+  }
+  .line .media { grid-row: span 2; height: 6.25rem; }
+  .line h3 { font-size: 1.0625rem; line-height: 1.25; }
+  .line h3 a { text-decoration: none; }
+  .line small { display: block; margin-top: 0.25rem; font-size: var(--text-xs); color: var(--muted); }
+  .line > strong { white-space: nowrap; }
+  .line .tools { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; }
+  .link-btn { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--muted); font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 0.25em; }
+  .link-btn:hover { color: var(--maroon); }
+
+  bag-panel .foot { display: grid; gap: 0.625rem; padding: var(--s4) var(--s5) calc(var(--s4) + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--paper); }
+  bag-panel dl { margin: 0; font-size: var(--text-sm); }
+  bag-panel dl div { display: flex; justify-content: space-between; }
+  bag-panel dd { margin: 0; }
+  bag-panel .total { margin-top: 0.25rem; font-weight: 700; font-size: 1.125rem; }
+  bag-panel .note { font-size: var(--text-xs); color: var(--muted); line-height: 1.5; }
+  bag-panel .demo { color: var(--maroon); font-weight: 600; }
+</style>
+
+<script>
+  import { getAddon } from '../data/addons';
+  import { getSaree } from '../data/sarees';
+  import { store as shop } from '../data/store';
+  import { inr } from '../lib/format';
+  import { bagTotals, getBag, lineKey, removeLine, setQuantity, unitPrice, type Line } from '../lib/store';
+  import { thumbHtml } from '../lib/thumb';
+
+  const lineHtml = (line: Line) => {
+    const saree = getSaree(line.slug);
+    const extras = line.addons.map((id) => `${getAddon(id).name} +${inr(getAddon(id).price)}`);
+    return `<div class="line" data-key="${lineKey(line)}">
+      <span class="media">${thumbHtml(line.slug)}</span>
+      <div><h3><a href="/saree/${line.slug}">${saree.name}</a></h3><small>${['Fall and pico included', ...extras].join('<br>')}</small></div>
+      <strong>${inr(unitPrice(line.slug, line.addons) * line.quantity)}</strong>
+      <div class="tools">
+        <div class="stepper" role="group" aria-label="Quantity of ${saree.name}">
+          <button type="button" data-step="-1" aria-label="Decrease quantity" ${line.quantity <= 1 ? 'disabled' : ''}>−</button>
+          <span>${line.quantity}</span>
+          <button type="button" data-step="1" aria-label="Increase quantity" ${line.quantity >= shop.maxQuantity ? 'disabled' : ''}>+</button>
+        </div>
+        <button class="link-btn" type="button" data-remove aria-label="Remove ${saree.name}">Remove</button>
+      </div>
+    </div>`;
+  };
+
+  class BagPanel extends HTMLElement {
+    #abort = new AbortController();
+
+    connectedCallback() {
+      const { signal } = this.#abort;
+      const find = <T extends HTMLElement>(selector: string) => this.querySelector<T>(selector)!;
+      const lines = find('[data-lines]');
+      find('[data-cod]').textContent = `Cash on delivery available on orders up to ${inr(shop.codLimit)}.`;
+
+      const render = () => {
+        // Rebuilding the list drops focus, so remember which control had it.
+        const active = document.activeElement as HTMLElement | null;
+        const hadFocus = !!active && lines.contains(active);
+        const key = active?.closest<HTMLElement>('[data-key]')?.dataset.key;
+        const step = active?.dataset.step;
+
+        const { count, subtotal, shipping, total } = bagTotals();
+        const left = shop.freeShippingFrom - subtotal;
+        this.classList.toggle('is-empty', count === 0);
+        lines.innerHTML = getBag().map(lineHtml).join('');
+        find('[data-ship]').textContent =
+          count === 0
+            ? `Free shipping on orders above ${inr(shop.freeShippingFrom)}`
+            : left > 0
+              ? `Add ${inr(left)} more for free shipping`
+              : 'You have free shipping.';
+        find('.bar i').style.transform = `scaleX(${Math.min(1, subtotal / shop.freeShippingFrom)})`;
+        find('[data-subtotal]').textContent = inr(subtotal);
+        find('[data-shipping]').textContent = shipping ? inr(shipping) : 'Free';
+        find('[data-total]').textContent = inr(total);
+        find('[data-checkout-note]').hidden = true;
+
+        if (!hadFocus) return;
+        const row = [...lines.querySelectorAll<HTMLElement>('[data-key]')].find((el) => el.dataset.key === key);
+        const next =
+          row?.querySelector<HTMLElement>(`[data-step="${step}"]:enabled`) ??
+          row?.querySelector<HTMLElement>('[data-step]:enabled') ??
+          this.closest('dialog')?.querySelector<HTMLElement>('[data-close]');
+        next?.focus();
+      };
+
+      lines.addEventListener('click', (event) => {
+        const button = (event.target as Element).closest('button');
+        const key = button?.closest<HTMLElement>('[data-key]')?.dataset.key;
+        const line = getBag().find((l) => lineKey(l) === key);
+        if (!button || !line) return;
+        const { name } = getSaree(line.slug);
+        if (button.dataset.step) {
+          setQuantity(key!, line.quantity + Number(button.dataset.step));
+          find('[data-live]').textContent = `${name}, quantity ${line.quantity}`;
+        } else {
+          removeLine(key!);
+          find('[data-live]').textContent = `${name} removed`;
+        }
+      }, { signal });
+      find('[data-checkout]').addEventListener('click', () => {
+        find('[data-checkout-note]').hidden = false;
+        find('[data-live]').textContent = find('[data-checkout-note]').textContent;
+      }, { signal });
+      document.addEventListener('store:change', render, { signal });
+      render();
+    }
+
+    disconnectedCallback() {
+      this.#abort.abort();
+      this.#abort = new AbortController();
+    }
+  }
+  customElements.define('bag-panel', BagPanel);
+</script>

@@ -1,0 +1,156 @@
+---
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import BuyBox from '../../components/BuyBox.astro';
+import Gallery from '../../components/Gallery.astro';
+import PinCheck from '../../components/PinCheck.astro';
+import Price from '../../components/Price.astro';
+import Rail from '../../components/Rail.astro';
+import SareeCard from '../../components/SareeCard.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import { careFor, photoName, relatedTo, sarees } from '../../data/sarees';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { inr, slugify } from '../../lib/format';
+import { product } from '../../lib/jsonLd';
+import { findPhoto } from '../../lib/media';
+
+export function getStaticPaths() {
+  return sarees.map((saree) => ({ params: { slug: saree.slug }, props: { saree } }));
+}
+const { saree } = Astro.props;
+const image = findPhoto(photoName(saree, 'front-drape'))?.src ?? '/og.png';
+const related = relatedTo(saree);
+// A look is built across fabrics; the rail keeps whatever is left.
+const look = related.filter((s) => s.fabric !== saree.fabric && s.colour !== saree.colour).slice(0, 2);
+const more = related.filter((s) => !look.includes(s)).slice(0, 8);
+const specs = [
+  ['Fabric', saree.fabric],
+  ['Weave', `${saree.technique}, ${saree.region}`],
+  ['Length', '5.5 m + 0.8 m blouse'],
+  ['Occasion', saree.occasions.join(', ')],
+  ['Care', careFor(saree).split('.')[0]],
+  ['Colour', saree.colour],
+];
+---
+
+<BaseLayout title={saree.name} description={`${saree.description} ${inr(saree.price)}, with free fall and pico.`} jsonLd={product(saree, Astro.site!, image)} image={image}>
+  <div class="wrap">
+    <Breadcrumbs trail={[{ label: 'Home', href: '/' }, { label: 'Shop', href: '/shop' }, { label: saree.fabric, href: `/shop/${slugify(saree.fabric)}` }]} current={saree.name} />
+    <div class="product">
+      <div class="gallery"><Gallery saree={saree} /></div>
+      <div class="info">
+        <div>
+          <p class="eyebrow">{saree.fabric} · {saree.region}</p>
+          <h1 data-rise>{saree.name}</h1>
+          <div class="price"><Price saree={saree} /></div>
+          <p class="muted tax">Inclusive of taxes · Fall and pico free</p>
+        </div>
+        <p>{saree.description}</p>
+        <dl>{specs.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}</dl>
+        <BuyBox saree={saree} prefix="main" />
+        <PinCheck />
+        <div>
+          <details class="accordion" open>
+            <summary>Saree details</summary>
+            <p>{saree.description} Colour may vary slightly with handwork and screen settings.</p>
+          </details>
+          <details class="accordion"><summary>Care</summary><p>{careFor(saree)}</p></details>
+          <details class="accordion">
+            <summary>Shipping and exchange</summary>
+            <p>Ships in 2 to 3 days with fall and pico done. Blouse stitching adds 5 to 7 days. Exchange within 7 days if unworn with tags. <a href="/shipping-exchange">Read the policy</a></p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section look">
+    <div class="wrap look-grid">
+      <SectionHead eyebrow="Complete the look" title="For the other functions" text="Two sarees from other weaves that suit the same occasions." />
+      <div class="pair">{look.map((s) => <SareeCard saree={s} sizes="(min-width: 48rem) 380px, 46vw" />)}</div>
+    </div>
+  </section>
+
+  <section class="section more">
+    <div class="wrap">
+      <SectionHead eyebrow="More to see" title="You may also like" link={{ label: 'View all sarees', href: '/shop' }} />
+      <Rail label="You may also like">{more.map((s) => <SareeCard saree={s} sizes="(min-width: 28rem) 300px, 68vw" />)}</Rail>
+    </div>
+  </section>
+
+  <sticky-buy class="buy-bar" aria-hidden="true" inert>
+    <p><span>{saree.name}</span><strong data-bar-total>{inr(saree.price)}</strong></p>
+    <button class="btn" type="button">Add to bag</button>
+  </sticky-buy>
+</BaseLayout>
+
+<style>
+  .product { display: grid; gap: var(--s6); padding-bottom: var(--section); }
+  .gallery { min-width: 0; margin-inline: calc(var(--gutter) * -1); }
+  .info { display: grid; align-content: start; gap: var(--s5); min-width: 0; }
+  h1 { margin-block: var(--s3) var(--s4); font-size: clamp(2rem, 1.5rem + 1.9vw, 3rem); }
+  .price { font-size: 1.5rem; }
+  .tax { font-size: var(--text-sm); }
+  @media (min-width: 56rem) {
+    .product { grid-template-columns: 1.15fr 1fr; gap: clamp(2rem, 5vw, 5rem); padding-top: var(--s3); }
+    .gallery { position: sticky; top: calc(var(--header-h) + 1rem); align-self: start; margin-inline: 0; }
+  }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s5); margin: 0; border-top: 1px solid var(--gold); }
+  dl div { padding-block: var(--s3); border-bottom: 1px solid var(--line); }
+  dt { font-size: var(--text-xs); color: var(--muted); }
+  dd { margin: 0; font-size: var(--text-sm); font-weight: 600; line-height: 1.45; }
+
+  .look { background: var(--paper); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--grid-gap); }
+  @media (min-width: 56rem) { .look-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; } }
+  .more { overflow: clip; }
+
+  .buy-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4);
+    padding: var(--s3) var(--gutter) calc(var(--s3) + env(safe-area-inset-bottom));
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    transform: translateY(101%);
+    visibility: hidden;
+    transition: transform 0.45s var(--ease), visibility 0.45s;
+  }
+  .buy-bar.is-on { transform: none; visibility: visible; }
+  .buy-bar p { min-width: 0; line-height: 1.35; }
+  .buy-bar span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--muted); }
+  .buy-bar .btn { flex: none; }
+  @media (min-width: 56rem) { .buy-bar { display: none; } }
+</style>
+
+<script>
+  /** Phone bar that takes over once the main button has scrolled away. */
+  class StickyBuy extends HTMLElement {
+    #observer?: IntersectionObserver;
+
+    connectedCallback() {
+      const box = document.querySelector('main buy-box');
+      const main = box?.querySelector<HTMLElement>('.main-add');
+      if (!box || !main) return;
+      const total = this.querySelector('[data-bar-total]')!;
+      box.addEventListener('buy:change', (event) => (total.textContent = (event as CustomEvent<string>).detail));
+      this.querySelector('button')!.addEventListener('click', () => main.click());
+      this.#observer = new IntersectionObserver(([entry]) => {
+        const on = !entry.isIntersecting;
+        this.classList.toggle('is-on', on);
+        this.inert = !on;
+        this.setAttribute('aria-hidden', String(!on));
+        // Everything below the fold counts as visible, so only scrolling past the button turns the bar on.
+      }, { rootMargin: '0px 0px 100000px 0px' });
+      this.#observer.observe(main);
+    }
+
+    disconnectedCallback() {
+      this.#observer?.disconnect();
+    }
+  }
+  customElements.define('sticky-buy', StickyBuy);
+</script>

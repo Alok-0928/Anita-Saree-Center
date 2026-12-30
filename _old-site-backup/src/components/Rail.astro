@@ -1,0 +1,104 @@
+---
+import Icon from './Icon.astro';
+
+const { label } = Astro.props as { label: string };
+---
+
+<scroll-rail>
+  <div class="track" role="region" aria-label={label} tabindex="0"><slot /></div>
+  <div class="nav">
+    <button class="icon-btn prev" type="button" aria-label="Previous"><Icon name="arrow" /></button>
+    <button class="icon-btn" type="button" data-next aria-label="Next"><Icon name="arrow" /></button>
+  </div>
+</scroll-rail>
+
+<style>
+  scroll-rail { display: block; }
+  .track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(68vw, 18.75rem);
+    gap: var(--grid-gap);
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    padding-block: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .track > :global(*) { scroll-snap-align: start; }
+  .track.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+  .nav { display: none; justify-content: flex-end; gap: var(--s2); margin-top: var(--s5); }
+  .nav .icon-btn { border: 1px solid var(--field-line); }
+  .nav .icon-btn:disabled { opacity: 0.4; cursor: default; }
+  .prev :global(svg) { transform: scaleX(-1); }
+  @media (min-width: 48rem) {
+    .nav { display: flex; }
+  }
+</style>
+
+<script>
+  import { motionAllowed } from '../lib/motion';
+
+  class ScrollRail extends HTMLElement {
+    #abort = new AbortController();
+
+    connectedCallback() {
+      const { signal } = this.#abort;
+      const track = this.querySelector<HTMLElement>('.track')!;
+      const prev = this.querySelector<HTMLButtonElement>('.prev')!;
+      const next = this.querySelector<HTMLButtonElement>('[data-next]')!;
+
+      const update = () => {
+        prev.disabled = track.scrollLeft < 8;
+        next.disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 8;
+      };
+      const move = (direction: number) =>
+        track.scrollBy({ left: direction * track.clientWidth * 0.75, behavior: motionAllowed() ? 'smooth' : 'instant' });
+      prev.addEventListener('click', () => move(-1));
+      next.addEventListener('click', () => move(1));
+      track.addEventListener('scroll', update, { passive: true });
+      new ResizeObserver(update).observe(track);
+
+      // Drag with a mouse. Touch already scrolls natively.
+      let startX = 0;
+      let startLeft = 0;
+      let dragged = false;
+      track.addEventListener('dragstart', (event) => event.preventDefault());
+      track.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        startX = event.clientX;
+        startLeft = track.scrollLeft;
+        dragged = false;
+        const drag = new AbortController();
+        const options = { signal: AbortSignal.any([signal, drag.signal]) };
+        addEventListener('pointermove', (move) => {
+          const distance = move.clientX - startX;
+          if (!dragged && Math.abs(distance) < 6) return;
+          dragged = true;
+          track.classList.add('is-dragging');
+          track.scrollLeft = startLeft - distance;
+        }, options);
+        addEventListener('pointerup', () => {
+          drag.abort();
+          track.classList.remove('is-dragging');
+        }, options);
+      });
+      // A drag that ends on a card should not open it.
+      track.addEventListener('click', (event) => {
+        if (!dragged) return;
+        event.preventDefault();
+        event.stopPropagation();
+        dragged = false;
+      }, { capture: true });
+    }
+
+    disconnectedCallback() {
+      this.#abort.abort();
+      this.#abort = new AbortController();
+    }
+  }
+  customElements.define('scroll-rail', ScrollRail);
+</script>

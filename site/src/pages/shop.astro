@@ -1,0 +1,13 @@
+---
+import Listing from '../components/Listing.astro';
+import { allSarees } from '../lib/sarees';
+---
+
+<Listing
+  title="All sarees"
+  metaTitle="Shop sarees online"
+  description="Shop georgette, crush chiffon and bandhani sarees at Anita Saree Centre. Filter by colour, occasion and price. Free fall and pico on every saree."
+  intro="Every saree in the shop, each with free fall and pico."
+  sarees={await allSarees()}
+  crumbs={[{ name: 'Shop', href: '/shop' }]}
+/>

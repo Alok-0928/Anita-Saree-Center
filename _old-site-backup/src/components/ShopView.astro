@@ -1,0 +1,382 @@
+---
+import Breadcrumbs from './Breadcrumbs.astro';
+import Icon from './Icon.astro';
+import QuickView from './QuickView.astro';
+import SareeCard from './SareeCard.astro';
+import SareeVisual from './SareeVisual.astro';
+import { COLOURS, FABRICS, OCCASIONS, type Saree } from '../data/sarees';
+import { slugify } from '../lib/format';
+
+interface Props {
+  title: string;
+  eyebrow: string;
+  story: string;
+  sarees: Saree[];
+  cover: Saree;
+  coverPhoto?: string;
+  /** Filter already fixed by the page, so it is left out of the panel. */
+  fixed?: 'fabric' | 'occasion';
+}
+const { title, eyebrow, story, sarees, cover, coverPhoto, fixed } = Astro.props;
+
+const PRICE_MIN = 1000;
+const PRICE_MAX = 25000;
+const list = [...sarees].sort((a, b) => Number(b.isNew) - Number(a.isNew) || b.popularity - a.popularity);
+const groups = [
+  { key: 'fabric', title: 'Fabric', values: FABRICS, has: (s: Saree, v: string) => s.fabric === v },
+  { key: 'occasion', title: 'Occasion', values: OCCASIONS, has: (s: Saree, v: string) => (s.occasions as string[]).includes(v) },
+]
+  .filter((group) => group.key !== fixed)
+  .map(({ key, title, values, has }) => ({
+    key,
+    title,
+    options: values.map((v) => ({ label: v, value: slugify(v), count: list.filter((s) => has(s, v)).length })).filter((o) => o.count),
+  }));
+const colours = Object.entries(COLOURS).filter(([name]) => list.some((s) => s.colour === name));
+---
+
+<div class="banner on-rose">
+  <div class="wrap">
+    <div class="intro">
+      <Breadcrumbs trail={[{ label: 'Home', href: '/' }, ...(fixed ? [{ label: 'Shop', href: '/shop' }] : [])]} current={title} />
+      <p class="eyebrow">{eyebrow}</p>
+      <h1 data-rise>{title}</h1>
+      <p class="story">{story}</p>
+    </div>
+    <div class="media" aria-hidden="true"><SareeVisual saree={cover} view="border-closeup" photo={coverPhoto} sizes="(min-width: 48rem) 40vw, 1px" /></div>
+  </div>
+</div>
+
+<shop-view class="wrap" data-min={PRICE_MIN} data-max={PRICE_MAX}>
+  <aside aria-label="Filters">
+    <form class="filters">
+      <div class="sort">
+        <label for="sort">Sort by</label>
+        <select class="input" id="sort" name="sort">
+          <option value="new">Newest first</option>
+          <option value="loved">Most loved</option>
+          <option value="low">Price: low to high</option>
+          <option value="high">Price: high to low</option>
+        </select>
+      </div>
+      {
+        groups.map(({ key, title, options }) => (
+          <fieldset>
+            <legend>{title}</legend>
+            {options.map(({ label, value, count }) => (
+              <label class="check">
+                <input type="checkbox" name={key} value={value} data-label={label} />
+                {label}
+                <span aria-hidden="true">{count}</span>
+              </label>
+            ))}
+          </fieldset>
+        ))
+      }
+      <fieldset>
+        <legend>Colour</legend>
+        <div class="swatches">
+          {
+            colours.map(([label, hex]) => (
+              <label class="swatch" title={label}>
+                <input type="checkbox" name="colour" value={slugify(label)} data-label={label} />
+                <i style={`background:${hex}`} />
+                <span class="sr-only">{label}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <fieldset class="prices">
+        <legend>Price</legend>
+        <label for="price-min">From <b data-min-out></b></label><input id="price-min" type="range" name="min" min={PRICE_MIN} max={PRICE_MAX} step="500" value={PRICE_MIN} />
+        <label for="price-max">Up to <b data-max-out></b></label><input id="price-max" type="range" name="max" min={PRICE_MIN} max={PRICE_MAX} step="500" value={PRICE_MAX} />
+      </fieldset>
+      <label class="check handloom"><input type="checkbox" name="handloom" value="1" data-label="Handloom only" /> Handloom only</label>
+    </form>
+  </aside>
+
+  <div class="results">
+    <div class="toolbar">
+      <p role="status" tabindex="-1" data-count-text>{list.length} sarees</p>
+      <button class="btn btn--line btn--small open-sheet" type="button" data-open="filter-sheet" aria-haspopup="dialog">Filter &amp; sort</button>
+    </div>
+    <div class="chips" data-chips hidden></div>
+    <h2 class="sr-only">Sarees</h2>
+    <div class="saree-grid" data-grid>
+      {list.map((saree) => <SareeCard saree={saree} quick sizes="(min-width: 72rem) 270px, (min-width: 48rem) 30vw, 46vw" />)}
+    </div>
+    <div class="empty" data-empty hidden>
+      <h2>No sarees match these filters</h2>
+      <p class="muted">Try another colour or a wider price range.</p>
+      <button class="btn" type="button" data-clear>Clear filters</button>
+    </div>
+  </div>
+
+  <dialog id="filter-sheet" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <h2 id="sheet-title">Filter &amp; sort</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close filters"><Icon name="close" /></button>
+    </div>
+    <div class="sheet-body" data-lenis-prevent></div>
+    <div class="sheet-foot">
+      <button class="btn btn--line" type="button" data-clear>Clear all</button>
+      <button class="btn" type="button" data-close data-show>Show {list.length} sarees</button>
+    </div>
+  </dialog>
+</shop-view>
+<QuickView sarees={list} />
+
+<style>
+  .banner .wrap { display: grid; }
+  .intro { display: grid; justify-items: start; align-content: center; gap: var(--s3); padding-block: var(--s4) var(--s6); }
+  .story { max-width: 34em; font-size: var(--text-lg); color: var(--muted); }
+  .banner h1 { font-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.75rem); }
+  .banner .media { display: none; }
+  @media (min-width: 48rem) {
+    .banner .wrap { grid-template-columns: 1.4fr 1fr; gap: var(--s7); }
+    .banner .media { display: block; position: relative; min-height: 18rem; }
+    .banner .media > :global(*) { position: absolute; inset: 0; }
+    .intro { padding-block: var(--s5) var(--s7); }
+  }
+
+  shop-view { display: grid; gap: var(--s6); padding-block: var(--s5) var(--section); }
+  aside { display: none; }
+  @media (min-width: 64rem) {
+    shop-view { grid-template-columns: 15.5rem 1fr; gap: clamp(2rem, 4vw, 4rem); padding-top: var(--s7); align-items: start; }
+    aside { display: block; position: sticky; top: calc(var(--header-h) + 1.5rem); max-height: calc(100dvh - var(--header-h) - 3rem); overflow-y: auto; overscroll-behavior: contain; padding: 4px; scrollbar-width: thin; }
+    .open-sheet { display: none; }
+  }
+  @media (max-width: 63.99rem) { .results { grid-column: 1; } }
+
+  .filters { display: grid; gap: var(--s5); }
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  legend, .sort label { padding: 0; margin-bottom: var(--s2); font: 400 1.25rem/1.3 var(--serif); color: var(--maroon); }
+  .sort label { display: block; }
+  .check { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; font-size: var(--text-sm); cursor: pointer; }
+  .check input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--maroon); }
+  .check span { margin-left: auto; font-size: var(--text-xs); color: var(--muted); }
+  .handloom { font-weight: 700; border-block: 1px solid var(--line); }
+  @media (min-width: 64rem) { .check { min-height: 2.25rem; } }
+  .swatches { display: flex; flex-wrap: wrap; margin-inline: -0.375rem; }
+  .swatch { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; cursor: pointer; }
+  .swatch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .swatch i { width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 1px solid rgb(43 26 22 / 0.25); outline: 2px solid transparent; outline-offset: 2px; }
+  .swatch :checked + i { outline-color: var(--maroon); }
+  .swatch :focus-visible + i { outline: 3px solid var(--ink); }
+  .prices label { display: block; font-size: var(--text-sm); }
+  .prices input { display: block; width: 100%; height: 2.75rem; margin: 0; accent-color: var(--maroon); }
+
+  .toolbar { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; margin-bottom: var(--s4); color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+  .chips :global(button) { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--field-line); border-radius: var(--radius); background: var(--paper); font-size: var(--text-sm); }
+  .chips :global(button:hover) { border-color: var(--maroon); }
+  .chips :global(button.clear) { border-color: transparent; background: none; color: var(--maroon); font-weight: 700; }
+  .chips :global(svg) { width: 0.875rem; height: 0.875rem; }
+  .empty { display: grid; justify-items: center; gap: var(--s4); padding-block: var(--s8); text-align: center; }
+
+  dialog { --dialog-from: translateY(100%); width: 100%; margin: auto 0 0; height: fit-content; max-height: 88dvh; background: var(--ivory); }
+  dialog[open] { display: flex; flex-direction: column; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: var(--s3) var(--s3) var(--s3) var(--gutter); border-bottom: 1px solid var(--line); }
+  .sheet-head h2 { font-size: 1.5rem; }
+  .sheet-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--s5) var(--gutter); }
+  .sheet-foot { display: grid; grid-template-columns: 1fr 1.5fr; gap: var(--s2); padding: var(--s3) var(--gutter) calc(var(--s3) + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+  .sheet-foot .btn { padding-inline: 0.5rem; }
+</style>
+
+<script>
+  import { inr } from '../lib/format';
+  import { motionAllowed } from '../lib/motion';
+
+  const LISTS = ['fabric', 'occasion', 'colour'];
+
+  class ShopView extends HTMLElement {
+    #abort = new AbortController();
+    #form!: HTMLFormElement;
+    #cards: HTMLElement[] = [];
+    #min = 0;
+    #max = 0;
+
+    connectedCallback() {
+      const { signal } = this.#abort;
+      this.#form = this.querySelector('form')!;
+      this.#cards = [...this.querySelectorAll<HTMLElement>('.card')];
+      this.#min = Number(this.dataset.min);
+      this.#max = Number(this.dataset.max);
+
+      this.#form.addEventListener('submit', (event) => event.preventDefault(), { signal });
+      this.#form.addEventListener('input', (event) => {
+        const field = event.target as HTMLInputElement;
+        if (field.type !== 'range') return;
+        // The two price handles may meet but not cross.
+        const other = this.#field(field.name === 'min' ? 'max' : 'min');
+        if (field.name === 'min' ? +field.value > +other.value : +field.value < +other.value) other.value = field.value;
+        this.#apply();
+      }, { signal });
+      this.#form.addEventListener('change', () => {
+        this.#apply();
+        this.#writeUrl();
+      }, { signal });
+
+      this.addEventListener('click', (event) => {
+        const target = event.target as Element;
+        const chip = target.closest<HTMLElement>('[data-chip]');
+        if (chip) {
+          this.#removeChip(chip.dataset.chip!);
+          (this.querySelector<HTMLElement>('[data-chip]') ?? this.querySelector<HTMLElement>('[data-count-text]'))?.focus();
+        } else if (target.closest('[data-clear]')) this.#clear();
+        else return;
+        this.#apply();
+        this.#writeUrl();
+      }, { signal });
+
+      // On phones the same form moves into the bottom sheet while it is open.
+      const sheet = this.querySelector('dialog')!;
+      const aside = this.querySelector('aside')!;
+      const wide = matchMedia('(min-width: 64rem)');
+      const place = () => (wide.matches ? aside : sheet.querySelector('.sheet-body')!).append(this.#form);
+      wide.addEventListener('change', () => {
+        if (wide.matches) sheet.close();
+        place();
+      }, { signal });
+      place();
+
+      addEventListener('popstate', () => this.syncFromUrl(), { signal });
+      this.syncFromUrl(false);
+    }
+
+    disconnectedCallback() {
+      this.#abort.abort();
+      this.#abort = new AbortController();
+    }
+
+    #field(name: string) {
+      return this.#form.elements.namedItem(name) as HTMLInputElement;
+    }
+    #boxes(name: string) {
+      return [...this.#form.querySelectorAll<HTMLInputElement>(`input[type="checkbox"][name="${name}"]`)];
+    }
+    #checked(name: string) {
+      return this.#boxes(name).filter((box) => box.checked);
+    }
+
+    syncFromUrl(animate = true) {
+      const params = new URLSearchParams(location.search);
+      this.#clear();
+      for (const name of LISTS) {
+        const wanted = params.get(name)?.split(',') ?? [];
+        this.#boxes(name).forEach((box) => (box.checked = wanted.includes(box.value)));
+      }
+      this.#field('handloom').checked = params.has('handloom');
+      if (params.has('min')) this.#field('min').value = params.get('min')!;
+      if (params.has('max')) this.#field('max').value = params.get('max')!;
+      const sort = this.#form.querySelector<HTMLSelectElement>('[name="sort"]')!;
+      const wantedSort = params.get('sort');
+      sort.value = [...sort.options].some((o) => o.value === wantedSort) ? wantedSort! : 'new';
+      this.#apply(animate);
+    }
+
+    #writeUrl() {
+      const params = new URLSearchParams();
+      for (const name of LISTS) {
+        const values = this.#checked(name).map((box) => box.value);
+        if (values.length) params.set(name, values.join(','));
+      }
+      const { min, max, sort } = Object.fromEntries(new FormData(this.#form)) as Record<string, string>;
+      if (Number(min) > this.#min) params.set('min', min);
+      if (Number(max) < this.#max) params.set('max', max);
+      if (this.#field('handloom').checked) params.set('handloom', '1');
+      if (sort !== 'new') params.set('sort', sort);
+      const query = params.toString().replaceAll('%2C', ',');
+      const url = location.pathname + (query && `?${query}`);
+      // A null state tells Astro's router to leave these steps to us.
+      if (url !== location.pathname + location.search) history.pushState(null, '', url);
+    }
+
+    /** Clears filters but keeps the chosen sort order. */
+    #clear() {
+      this.#form.querySelectorAll<HTMLInputElement>('[type="checkbox"]').forEach((box) => (box.checked = false));
+      this.#field('min').value = String(this.#min);
+      this.#field('max').value = String(this.#max);
+    }
+
+    #removeChip(id: string) {
+      if (id === 'price') {
+        this.#field('min').value = String(this.#min);
+        this.#field('max').value = String(this.#max);
+        return;
+      }
+      const [name, value] = id.split(':');
+      this.#boxes(name).filter((box) => box.value === value).forEach((box) => (box.checked = false));
+    }
+
+    #apply(animate = true) {
+      const min = Number(this.#field('min').value);
+      const max = Number(this.#field('max').value);
+      const chosen = LISTS.map((name) => [name, this.#checked(name).map((box) => box.value)] as const);
+      const handloom = this.#field('handloom').checked;
+      const sort = this.#form.querySelector<HTMLSelectElement>('[name="sort"]')!.value;
+
+      const matches = (card: HTMLElement) => {
+        const price = Number(card.dataset.price);
+        return (
+          chosen.every(([name, values]) => !values.length || card.dataset[name]!.split(' ').some((v) => values.includes(v))) &&
+          price >= min && price <= max &&
+          (!handloom || card.dataset.handloom === '1')
+        );
+      };
+      const n = (card: HTMLElement, key: string) => Number(card.dataset[key]);
+      const orders: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+        new: (a, b) => n(b, 'new') - n(a, 'new') || n(b, 'popularity') - n(a, 'popularity'),
+        loved: (a, b) => n(b, 'popularity') - n(a, 'popularity'),
+        low: (a, b) => n(a, 'price') - n(b, 'price'),
+        high: (a, b) => n(b, 'price') - n(a, 'price'),
+      };
+      const shown = this.#cards.filter(matches).sort(orders[sort]);
+      this.#arrange(shown, animate && motionAllowed());
+
+      const label = `${shown.length} ${shown.length === 1 ? 'saree' : 'sarees'}`;
+      this.querySelector('[data-count-text]')!.textContent = label;
+      this.querySelector('[data-show]')!.textContent = `Show ${label}`;
+      this.querySelector<HTMLElement>('[data-empty]')!.hidden = shown.length > 0;
+      this.querySelector('[data-min-out]')!.textContent = inr(min);
+      this.querySelector('[data-max-out]')!.textContent = inr(max);
+
+      const chips = [...LISTS, 'handloom'].flatMap((name) =>
+        this.#checked(name).map((box) => ({ id: `${name}:${box.value}`, label: box.dataset.label! })),
+      );
+      if (min > this.#min || max < this.#max) chips.push({ id: 'price', label: `${inr(min)} to ${inr(max)}` });
+      const row = this.querySelector<HTMLElement>('[data-chips]')!;
+      row.hidden = !chips.length;
+      this.#field('min').setAttribute('aria-valuetext', inr(min));
+      this.#field('max').setAttribute('aria-valuetext', inr(max));
+      row.innerHTML =
+        chips
+          .map(({ id, label }) => `<button type="button" data-chip="${id}" aria-label="Remove filter: ${label}">${label}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>`)
+          .join('') + '<button class="clear" type="button" data-clear>Clear all</button>';
+    }
+
+    /** Cards that stay glide to their new place; cards that join fade in. */
+    #arrange(shown: HTMLElement[], animate: boolean) {
+      const before = new Map(this.#cards.filter((c) => !c.hidden).map((c) => [c, c.getBoundingClientRect()]));
+      this.#cards.forEach((card) => (card.hidden = !shown.includes(card)));
+      this.querySelector('[data-grid]')!.append(...shown);
+      if (!animate) return;
+      for (const card of shown) {
+        const from = before.get(card);
+        const to = card.getBoundingClientRect();
+        if (from && from.x === to.x && from.y === to.y) continue;
+        card.animate(
+          from
+            ? [{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` }, { transform: 'none' }]
+            : [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 600, easing: 'cubic-bezier(0.22, 0.7, 0.2, 1)' },
+        );
+      }
+    }
+  }
+  customElements.define('shop-view', ShopView);
+
+  // During a page transition the element connects before the address changes, so read it again after.
+  document.addEventListener('astro:after-swap', () => document.querySelector<ShopView>('shop-view')?.syncFromUrl(false));
+</script>

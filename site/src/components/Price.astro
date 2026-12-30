@@ -1,0 +1,13 @@
+---
+import { inr, percentOff } from '../lib/format';
+interface Props {
+  price: number;
+  mrp: number;
+}
+const { price, mrp } = Astro.props;
+---
+
+<p class="price">
+  <b><span class="sr-only">Price </span>{inr(price)}</b>
+  {mrp > price && <><s><span class="sr-only">MRP </span>{inr(mrp)}</s><em>{percentOff({ price, mrp })}% off</em></>}
+</p>

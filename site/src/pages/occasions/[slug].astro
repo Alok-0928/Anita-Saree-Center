@@ -1,0 +1,25 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Listing from '../../components/Listing.astro';
+import { occasions } from '../../data/occasions';
+import { allSarees } from '../../lib/sarees';
+
+export const getStaticPaths = (async () => {
+  const sarees = await allSarees();
+  return occasions.map((occasion) => ({
+    params: { slug: occasion.slug },
+    props: { occasion, sarees: sarees.filter((s) => s.occasions.includes(occasion.name)) },
+  }));
+}) satisfies GetStaticPaths;
+const { occasion, sarees } = Astro.props;
+---
+
+<Listing
+  title={occasion.title}
+  metaTitle={`${occasion.name} sarees`}
+  description={`${occasion.name} sarees from Anita Saree Centre. ${occasion.line}`}
+  intro={occasion.line}
+  sarees={sarees}
+  hide={['occasion']}
+  crumbs={[{ name: 'Shop', href: '/shop' }, { name: occasion.name, href: `/occasions/${occasion.slug}` }]}
+/>

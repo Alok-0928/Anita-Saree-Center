@@ -1,0 +1,314 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Dialog from '../../components/Dialog.astro';
+import Icon, { type IconName } from '../../components/Icon.astro';
+import Photo from '../../components/Photo.astro';
+import Price from '../../components/Price.astro';
+import Rail from '../../components/Rail.astro';
+import SareeCard from '../../components/SareeCard.astro';
+import Scallop from '../../components/Scallop.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import { addons, blouseSizes, store } from '../../config/store';
+import { getCollection } from '../../data/collections';
+import Base from '../../layouts/Base.astro';
+import { inr } from '../../lib/format';
+import { optimised } from '../../lib/images';
+import { breadcrumbSchema, productSchema } from '../../lib/jsonLd';
+import { allSarees, altText, related, views } from '../../lib/sarees';
+
+export const getStaticPaths = (async () => {
+  const list = await allSarees();
+  return list.map((saree) => ({ params: { slug: saree.slug }, props: { saree, more: related(saree, list) } }));
+}) satisfies GetStaticPaths;
+
+const { saree, more } = Astro.props;
+const collection = getCollection(saree.collection);
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: collection.name, href: `/collections/${collection.slug}` },
+  { name: saree.name, href: `/sarees/${saree.slug}` },
+];
+const shareImages = await Promise.all(views.map((v) => optimised(saree.images[v], 627, 'jpg')));
+const soldOut = saree.stock === 0;
+const low = !soldOut && saree.stock <= store.lowStockAt;
+const thumbNames = { product: 'Folded', model: 'Draped', closeup: 'Close-up', angle: 'Side' };
+const addonIcons: Record<string, IconName> = { blouse: 'needle', tassels: 'tassel', giftwrap: 'gift' };
+const facts = [
+  ['Fabric', saree.fabric],
+  ['Work', saree.work],
+  ['Colour', saree.colour],
+  ['Saree length', saree.sareeLength],
+  ['Blouse piece', saree.blousePiece],
+  ['Good for', saree.occasions.join(', ')],
+];
+---
+
+<Base
+  title={saree.name}
+  description={`${saree.description.split('. ')[0]}. ${inr(saree.price)} with free fall and pico.`}
+  schema={[productSchema(saree, Astro.site!, shareImages), breadcrumbSchema(crumbs, Astro.site!)]}
+  shareImage={saree.images.model}
+  type="product"
+>
+  <div class="wrap">
+    <div class="crumb"><Breadcrumbs crumbs={crumbs} /></div>
+    <div class="product" data-product={saree.id} data-name={saree.name} data-price={saree.price} data-stock={saree.stock}>
+      <div class="gallery-col" data-gallery-col>
+        <div class="gallery" data-gallery>
+          <div class="stage" data-stage>
+            {views.map((view, i) => (
+              <div class:list={['slide', { 'is-on': i === 0 }]} data-slide aria-hidden={i > 0 ? 'true' : undefined}>
+                <Photo src={saree.images[view]} alt={altText(saree, view)} sizes="(min-width: 60rem) 40rem, 100vw" eager={i === 0} />
+              </div>
+            ))}
+            <button class="zoom-open" type="button" data-open="zoom" aria-haspopup="dialog" aria-label="Open larger photo"><span><Icon name="zoom" /></span></button>
+            <div class="drape" role="group" aria-label="Drape preview">
+              <button type="button" data-go="0" aria-pressed="true">Folded</button>
+              <button type="button" data-go="1" aria-pressed="false">Draped</button>
+              <i aria-hidden="true"></i>
+            </div>
+          </div>
+          <div class="thumbs">
+            {views.map((view, i) => (
+              <button type="button" data-go={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <Photo src={saree.images[view]} alt="" sizes="96px" widths={[120, 240]} />
+                <span>{thumbNames[view]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="buy" data-buy-col>
+        <a class="collection" href={`/collections/${collection.slug}`}>{collection.name}</a>
+        <h1>{saree.name}</h1>
+        <div class="cost"><Price price={saree.price} mrp={saree.mrp} /></div>
+        <p class="muted small">Inclusive of all taxes</p>
+        {low && <p class="low">Only {saree.stock} left</p>}
+        <p class="story">{saree.description}</p>
+
+        <form data-buy>
+          <fieldset>
+            <legend>Finish it your way</legend>
+            <p class="free"><Icon name="needle" /> <span>Fall &amp; pico</span> <b>Free, included</b></p>
+            {addons.map((a) => (
+              <div class="addon">
+                <label>
+                  <input type="checkbox" name="addon" value={a.id} data-price={a.price} />
+                  <span><b>{a.name}</b><small>{a.note}</small></span>
+                  <em>+{inr(a.price)}</em>
+                </label>
+                {a.needsSize && (
+                  <div class="size" data-size hidden>
+                    <label class="label" for="blouse-size">Blouse size (bust, inches)</label>
+                    <select class="input" id="blouse-size" name="blouseSize">
+                      <option value="">Choose a size</option>
+                      {blouseSizes.map((s) => <option value={s}>{s}</option>)}
+                      <option value="custom">Custom (add a note)</option>
+                    </select>
+                    <label class="label" for="blouse-note">Note for the tailor <small class="muted">(optional)</small></label>
+                    <input class="input" id="blouse-note" name="blouseNote" maxlength="120" placeholder="Sleeve length, neck style…" />
+                    <p class="field-error" data-size-error role="alert"></p>
+                  </div>
+                )}
+              </div>
+            ))}
+          </fieldset>
+
+          <div class="row">
+            <div class="stepper" role="group" aria-label="Quantity">
+              <button type="button" data-qty="-1" aria-label="One less" disabled>–</button>
+              <span data-qty-value aria-live="polite">1</span>
+              <button type="button" data-qty="1" aria-label="One more" disabled={saree.stock < 2}>+</button>
+            </div>
+            <button class="btn main-add" type="submit" disabled={soldOut} data-main-add>
+              {soldOut ? 'Out of stock' : <>Add to bag <span data-live-price>{inr(saree.price)}</span></>}
+            </button>
+          </div>
+          {!soldOut && <a class="btn btn--whatsapp btn--full" data-buy-now target="_blank" rel="noopener" href="#"><Icon name="chat" /> Buy now on WhatsApp</a>}
+          <div class="extra">
+            <button type="button" data-wish={saree.id} aria-pressed="false"><Icon name="heart" /> <span data-wish-text>Wishlist</span></button>
+            <button type="button" data-share><Icon name="share" /> Share</button>
+          </div>
+        </form>
+
+        <p class="dispatch">{store.dispatchText}. Free shipping above {inr(store.freeShippingFrom)}.</p>
+
+        <div>
+          <details class="accordion" open>
+            <summary>Saree details</summary>
+            <div><dl class="facts">{facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl></div>
+          </details>
+          <details class="accordion"><summary>Description</summary><div><p>{saree.description}</p><p>Colours can look slightly different from screen to screen.</p></div></details>
+          <details class="accordion"><summary>Care</summary><div><p>{saree.care}</p></div></details>
+          <details class="accordion">
+            <summary>Shipping &amp; exchange</summary>
+            <div>
+              <p>{store.dispatchText}. Shipping is {inr(store.shippingFee)}, or free above {inr(store.freeShippingFrom)}.</p>
+              <p>Easy {store.exchangeDays}-day exchange on unworn sarees with tags. Sarees with a stitched blouse or other custom work cannot be exchanged. <a href="/policies/exchange-returns">Read the full policy</a></p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {!soldOut && (
+    <section class="wrap look" aria-labelledby="look">
+      <div class="look-box" data-reveal>
+        <div><h2 id="look">Complete the look</h2><p class="muted">Add a finishing touch to this saree.</p></div>
+        <ul>
+          {addons.map((a) => (
+            <li>
+              <Icon name={addonIcons[a.id] ?? 'flower'} />
+              <h3>{a.name}</h3>
+              <p class="muted small">{a.note}</p>
+              <button class="btn btn--line btn--small" type="button" data-look={a.id} aria-pressed="false"><span data-look-text>Add</span> {inr(a.price)}<span class="sr-only"> {a.name}</span></button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <Scallop to="var(--blush)" />
+  <section class="also">
+    <div class="wrap section">
+      <SectionHead title="You may also like" link={{ href: '/shop', label: 'See all sarees' }} />
+      <ul class="saree-grid">{more.map((s) => <li><SareeCard saree={s} /></li>)}</ul>
+    </div>
+  </section>
+  <Scallop from="var(--blush)" />
+
+  <section class="wrap section" data-recent hidden>
+    <SectionHead title="Recently viewed" />
+    <Rail label="Recently viewed sarees"></Rail>
+  </section>
+
+  {!soldOut && (
+    <div class="sticky" data-sticky inert>
+      <div class="wrap">
+        <Photo src={saree.images.product} alt="" sizes="48px" widths={[120]} />
+        <p><b>{saree.name}</b><span data-live-price>{inr(saree.price)}</span></p>
+        <button class="btn" type="button" data-sticky-add>Add to bag</button>
+      </div>
+    </div>
+  )}
+
+  <Dialog id="zoom" title={saree.name} kind="centre" hideTitle slot="dialogs">
+    <div class="lightbox" data-lightbox>
+      <button type="button" data-zoom-toggle aria-label="Zoom in or out"><img alt="" width="627" height="627" /></button>
+      <div><button class="icon-btn" type="button" data-step="-1" aria-label="Previous photo"><Icon name="left" /></button><p class="small" aria-live="polite"></p><button class="icon-btn" type="button" data-step="1" aria-label="Next photo"><Icon name="right" /></button></div>
+    </div>
+  </Dialog>
+</Base>
+
+<script>import '../../scripts/product';</script>
+
+<style>
+  .crumb { padding-block: 0.75rem; }
+  .product { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem clamp(2rem, 4.5vw, 4.5rem); padding-bottom: var(--section); }
+  .gallery-col, .buy { min-width: 0; }
+  .gallery { width: 100%; }
+  .stage { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: var(--r-m); background: var(--sand); touch-action: pan-y; }
+  .slide { position: absolute; inset: 0; opacity: 0; transform: scale(1.04); transition: opacity 0.6s var(--ease), transform 1s var(--ease); }
+  .slide.is-on { opacity: 1; transform: none; }
+  .slide :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .zoom-open { position: absolute; inset: 0; border: 0; background: none; cursor: zoom-in; }
+  .zoom-open:focus-visible { outline-offset: -4px; }
+  .zoom-open span { position: absolute; top: 0.75rem; right: 0.75rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: rgb(255 253 249 / 0.88); }
+  .drape { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: var(--r-pill); background: rgb(255 253 249 / 0.94); box-shadow: var(--shadow); }
+  .drape button { position: relative; z-index: 1; min-height: 2.5rem; padding-inline: 1.25rem; border: 0; border-radius: var(--r-pill); background: none; font-weight: 700; font-size: var(--t-sm); transition: color 0.3s; }
+  .drape i { position: absolute; inset: 4px 50% 4px 4px; border-radius: var(--r-pill); background: var(--maroon); opacity: 0; transition: transform 0.45s var(--ease), opacity 0.3s; }
+  .drape button[aria-pressed='true'] { color: var(--paper); }
+  .drape button[aria-pressed='true'] ~ i { opacity: 1; }
+  .drape button:nth-child(2)[aria-pressed='true'] ~ i { transform: translateX(100%); }
+  .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.625rem; margin-top: 0.625rem; }
+  .thumbs button { padding: 0; border: 0; background: none; font-size: var(--t-xs); }
+  .thumbs :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-m); margin-bottom: 0.25rem; border: 2px solid transparent; transition: border-color 0.3s; }
+  .thumbs [aria-pressed='true'] { font-weight: 700; color: var(--maroon); }
+  .thumbs [aria-pressed='true'] :global(img) { border-color: var(--maroon); }
+
+  .collection { display: inline-flex; min-height: 2rem; color: var(--gold-text); font-weight: 700; font-size: var(--t-sm); text-underline-offset: 0.25em; text-decoration-color: var(--gold); }
+  h1 { font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.625rem); }
+  .cost { margin-top: 0.75rem; font-size: 1.5rem; }
+  .low { margin-top: 0.5rem; color: var(--maroon); font-weight: 700; font-size: var(--t-sm); }
+  .story { margin-block: 1rem 1.25rem; }
+  form { display: grid; gap: 0.875rem; }
+  legend { margin-bottom: 0.625rem; font: 400 1.25rem/1.3 var(--serif); }
+  .free { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: var(--r-m) var(--r-m) 0 0; background: var(--blush); font-size: var(--t-sm); }
+  .free :global(svg) { width: 1.25rem; height: 1.25rem; color: var(--gold-text); }
+  .free b { margin-left: auto; color: var(--teal); }
+  .addon { border: 1px solid var(--line); border-top: 0; background: var(--paper); }
+  .addon:last-child { border-radius: 0 0 var(--r-m) var(--r-m); }
+  .addon > label { display: flex; align-items: center; gap: 0.75rem; min-height: 3.75rem; padding: 0.5rem 1rem; cursor: pointer; }
+  .addon > label > span { flex: 1; font-size: var(--t-sm); line-height: 1.4; }
+  .addon > label small { display: block; color: var(--muted); font-size: var(--t-xs); }
+  .addon em { font-style: normal; font-weight: 700; font-size: var(--t-sm); }
+  .size { display: grid; gap: 0.375rem; padding: 0.25rem 1rem 1rem 3rem; }
+  .row { display: flex; gap: 0.75rem; }
+  .main-add { flex: 1; min-height: 3.25rem; }
+  .main-add span { padding-left: 0.625rem; margin-left: 0.125rem; border-left: 1px solid rgb(236 215 156 / 0.6); }
+  .stepper button { height: 3.125rem; }
+  .extra { display: flex; justify-content: center; gap: 2rem; }
+  .extra button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; border: 0; background: none; font-weight: 700; font-size: var(--t-sm); }
+  .extra button:hover { color: var(--maroon); }
+  .dispatch { margin-block: 0.5rem 0.75rem; padding-block: 0.875rem; border-block: 1px solid var(--line); font-size: var(--t-sm); text-align: center; }
+  .accordion p + p { margin-top: 0.75rem; }
+  .facts { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.5rem 1rem; margin: 0; font-size: var(--t-sm); }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; color: var(--ink); font-weight: 600; }
+
+  .look { padding-bottom: var(--section); }
+  .look-box { display: grid; gap: 1.5rem; padding: clamp(1.25rem, 3vw, 2.5rem); border: 1px solid var(--gold); border-radius: var(--r-m); background: var(--paper); }
+  .look h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem); }
+  .look ul { display: grid; gap: 1.25rem; }
+  .look li { display: grid; grid-template-columns: auto 1fr auto; column-gap: 1rem; align-items: center; }
+  .look li :global(svg) { grid-row: span 2; width: 2rem; height: 2rem; color: var(--gold-text); }
+  .look li h3 { font-size: 1.125rem; }
+  .look li p { grid-column: 2; }
+  .look li button { grid-area: 1 / 3 / span 2; }
+  .look button[aria-pressed='true'] { background: var(--maroon); color: var(--paper); }
+  .also { background: var(--blush); }
+  .also .section { padding-top: calc(var(--section) - 24px); }
+
+  .sticky { position: fixed; inset: auto 0 0; z-index: 25; background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -0.75rem 2rem -1rem rgb(74 13 24 / 0.3); transform: translateY(105%); visibility: hidden; transition: transform 0.4s var(--ease), visibility 0.4s; padding-bottom: env(safe-area-inset-bottom); }
+  .sticky.is-on { transform: none; visibility: visible; }
+  /* While the bar is up, the round WhatsApp button moves into the free space at its right end. */
+  .sticky .wrap { --edge: max(var(--gutter), env(safe-area-inset-right)); display: flex; align-items: center; gap: 0.875rem; min-height: 4.25rem; padding-right: calc(var(--edge) + 3.5rem); }
+  .sticky .btn { flex: none; }
+  .sticky :global(img) { width: 3rem; height: 3rem; border-radius: 6px; object-fit: cover; }
+  .sticky p { flex: 1; min-width: 0; font-size: var(--t-sm); line-height: 1.35; }
+  .sticky b, .sticky p span { display: block; }
+  .sticky b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :global(body:has([data-sticky].is-on) .whatsapp) { right: max(var(--gutter), env(safe-area-inset-right), calc((100% - var(--wrap)) / 2)); bottom: calc(0.75rem + env(safe-area-inset-bottom)); z-index: 26; width: 2.75rem; height: 2.75rem; box-shadow: none; }
+  /* Without the bar, it steps aside while the text column passes behind it. */
+  :global(body.chat-away .whatsapp) { opacity: 0; visibility: hidden; }
+  /* Room for the bar, so it never hides the end of the footer. */
+  :global(body:has([data-sticky])) { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+  @media (max-width: 30rem) { .sticky :global(img) { display: none; } }
+
+  .lightbox { display: grid; gap: 0.5rem; padding: 0.75rem; justify-items: center; }
+  .lightbox > button { width: min(100%, calc(100dvh - 8rem)); aspect-ratio: 1; padding: 0; overflow: hidden; border: 0; border-radius: var(--r-m); background: var(--sand); cursor: zoom-in; }
+  .lightbox img { width: 100%; height: 100%; object-fit: cover; transform-origin: var(--x, 50%) var(--y, 50%); transition: transform 0.4s var(--ease); }
+  .lightbox .is-zoomed { cursor: zoom-out; touch-action: none; }
+  .lightbox .is-zoomed img { transform: scale(2.2); }
+  .lightbox > div { display: flex; align-items: center; gap: 1rem; text-align: center; }
+
+  @media (min-width: 48rem) {
+    .look-box { grid-template-columns: 1fr 2.6fr; align-items: center; }
+    .look ul { grid-template-columns: repeat(3, 1fr); }
+    .look li { grid-template-columns: 1fr; gap: 0.375rem; justify-items: start; align-content: start; padding-left: 1.25rem; border-left: 1px solid var(--line); }
+    .look li p { grid-column: 1; }
+    .look li button { grid-area: auto; margin-top: 0.375rem; }
+  }
+  @media (min-width: 60rem) {
+    .product { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    .buy { align-self: start; }
+    .gallery { position: sticky; top: 5rem; max-width: 42rem; }
+  }
+  @media (max-width: 47.99rem) {
+    .stage { margin-inline: calc(var(--gutter) * -1); border-radius: 0; }
+  }
+</style>

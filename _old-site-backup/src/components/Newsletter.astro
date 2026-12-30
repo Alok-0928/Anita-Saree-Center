@@ -1,0 +1,65 @@
+---
+const { id } = Astro.props as { id: string };
+---
+
+<news-letter>
+  <form novalidate>
+    <label for={id}>Email for new arrivals</label>
+    <div class="row">
+      <input class="input" id={id} name="email" type="email" autocomplete="email" required aria-describedby={`${id}-error`} />
+      <button class="btn" type="submit">Join</button>
+    </div>
+    <p class="field-error" id={`${id}-error`} role="alert"></p>
+  </form>
+  <p class="done" tabindex="-1" hidden>Thank you. This is a demo, so your email was not sent or saved.</p>
+</news-letter>
+
+<style>
+  news-letter { display: block; text-align: left; }
+  label { display: block; margin-bottom: var(--s2); font-weight: 700; font-size: var(--text-sm); }
+  .row { display: flex; gap: var(--s2); }
+  .input { min-width: 0; }
+  .field-error { margin-top: var(--s2); }
+  .done { font-weight: 600; }
+  :global(.on-dark) .input { background: transparent; border-color: #b08f77; color: var(--paper); }
+  :global(.on-dark) .field-error { color: #ffc7b8; }
+  :global(.on-dark) .btn { --fill: var(--gold-light); background-color: var(--gold); border-color: var(--gold); color: var(--wine); }
+  :global(.on-dark) .btn:hover { border-color: var(--gold-light); }
+</style>
+
+<script>
+  import { submitForm } from '../lib/submitForm';
+
+  class NewsLetter extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form')!;
+      const input = this.querySelector('input')!;
+      const error = this.querySelector('.field-error')!;
+      const done = this.querySelector<HTMLElement>('.done')!;
+
+      const setError = (message: string) => {
+        error.textContent = message;
+        input.setAttribute('aria-invalid', String(message !== ''));
+      };
+
+      input.addEventListener('input', () => setError(''));
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!input.validity.valid) {
+          setError('Enter an email address like name@example.com.');
+          input.focus();
+          return;
+        }
+        try {
+          await submitForm('newsletter', new FormData(form));
+          form.hidden = true;
+          done.hidden = false;
+          done.focus();
+        } catch {
+          setError('That did not go through. Please try again.');
+        }
+      });
+    }
+  }
+  customElements.define('news-letter', NewsLetter);
+</script>

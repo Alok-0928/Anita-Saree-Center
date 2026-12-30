@@ -1,0 +1,127 @@
+---
+import Icon from './Icon.astro';
+import SareeVisual from './SareeVisual.astro';
+import VideoFrame from './VideoFrame.astro';
+import { photoName, type PhotoView, type Saree } from '../data/sarees';
+import { findPhoto, findVideo } from '../lib/media';
+
+const { saree } = Astro.props as { saree: Saree };
+const views: { view: PhotoView; label: string }[] = [
+  { view: 'front-drape', label: 'Front drape' },
+  { view: 'pallu', label: 'Pallu' },
+  { view: 'border-closeup', label: 'Border close-up' },
+  // The drawing for this slot is a folded saree, so only a real photo is called worn.
+  { view: 'worn', label: findPhoto(photoName(saree, 'worn')) ? 'Worn' : 'Folded' },
+];
+const video = `${saree.slug}-video`;
+const hasVideo = !!findVideo(video);
+const count = views.length + (hasVideo ? 1 : 0);
+---
+
+<saree-gallery>
+  <div class="thumbs">
+    {
+      views.map(({ view, label }, i) => (
+        <button type="button" data-go={i} aria-label={`Show ${label.toLowerCase()}`} aria-current={i === 0 ? 'true' : undefined}>
+          <span class="media"><SareeVisual saree={saree} view={view} sizes="80px" /></span>
+        </button>
+      ))
+    }
+    {hasVideo && <button type="button" data-go={views.length} aria-label="Show video"><span class="video-thumb"><Icon name="play" /></span></button>}
+  </div>
+  <div class="stage">
+    <div class="track" tabindex="0" role="region" aria-label={`Pictures of ${saree.name}`}>
+      {
+        views.map(({ view, label }, i) => (
+          <div class="slide">
+            <button class="media" type="button" data-zoom aria-haspopup="dialog" aria-label={`Zoom in: ${label.toLowerCase()}`}>
+              <SareeVisual saree={saree} view={view} alt={`${saree.name}, ${label.toLowerCase()}`} eager={i === 0} sizes="(min-width: 56rem) 45vw, 100vw" />
+            </button>
+          </div>
+        ))
+      }
+      {hasVideo && <div class="slide media"><VideoFrame name={video} label={`${saree.name}, video`} saree={saree} /></div>}
+    </div>
+    <div class="dots" aria-hidden="true">{Array.from({ length: count }, (_, i) => <i class:list={{ 'is-on': i === 0 }} />)}</div>
+  </div>
+
+  <dialog id="zoom" aria-label={`${saree.name}, enlarged`}>
+    <button class="icon-btn close" type="button" data-close aria-label="Close enlarged picture"><Icon name="close" /></button>
+    <div class="pan" data-lenis-prevent tabindex="0" role="region" aria-label="Enlarged picture. Scroll to move around it."></div>
+  </dialog>
+</saree-gallery>
+
+<style>
+  saree-gallery { display: grid; gap: var(--s3); }
+  .stage { position: relative; min-width: 0; }
+  .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .slide { flex: none; width: 100%; aspect-ratio: 4 / 5; scroll-snap-align: start; }
+  .track button { width: 100%; height: 100%; padding: 0; border: 0; cursor: zoom-in; outline-offset: -4px; }
+  .thumbs { display: none; }
+  .thumbs button { width: 100%; padding: 3px; border: 1px solid transparent; background: none; }
+  .thumbs .media, .video-thumb { aspect-ratio: 4 / 5; }
+  .thumbs [aria-current='true'] { border-color: var(--maroon); }
+  .video-thumb { display: grid; place-items: center; padding: 25%; background: var(--rose); color: var(--maroon); }
+  .dots { display: flex; justify-content: center; gap: 0.5rem; padding-block: var(--s3) 0; }
+  .dots i { width: 0.5rem; height: 0.5rem; border-radius: 50%; border: 1px solid var(--maroon); transition: background-color 0.3s; }
+  .dots .is-on { background: var(--maroon); }
+  @media (min-width: 56rem) {
+    saree-gallery { grid-template-columns: 5rem 1fr; align-items: start; }
+    .thumbs { display: grid; gap: var(--s2); }
+    .dots { display: none; }
+  }
+
+  dialog { width: 100%; height: 100dvh; background: var(--ivory); }
+  .close { position: fixed; top: var(--s4); right: var(--s4); z-index: 1; background: var(--paper); }
+  .pan { width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; cursor: move; }
+  .pan > :global(*) { display: block; width: max(100%, 80dvh * 1.6); max-width: none; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  @media (max-width: 55.99rem) { .pan > :global(*) { width: 230vw; } }
+</style>
+
+<script>
+  import { motionAllowed } from '../lib/motion';
+  import { openDialog } from '../lib/overlays';
+
+  class SareeGallery extends HTMLElement {
+    connectedCallback() {
+      const track = this.querySelector<HTMLElement>('.track')!;
+      const thumbs = [...this.querySelectorAll<HTMLElement>('[data-go]')];
+      const dots = [...this.querySelectorAll('.dots i')];
+      const dialog = this.querySelector('dialog')!;
+      const pan = this.querySelector<HTMLElement>('.pan')!;
+
+      track.addEventListener('scroll', () => {
+        const index = Math.round(track.scrollLeft / track.clientWidth);
+        dots.forEach((dot, i) => dot.classList.toggle('is-on', i === index));
+        thumbs.forEach((thumb, i) => (i === index ? thumb.setAttribute('aria-current', 'true') : thumb.removeAttribute('aria-current')));
+      }, { passive: true });
+
+      this.addEventListener('click', (event) => {
+        const target = event.target as Element;
+        const go = target.closest<HTMLElement>('[data-go]');
+        if (go) track.scrollTo({ left: Number(go.dataset.go) * track.clientWidth, behavior: motionAllowed() ? 'smooth' : 'instant' });
+
+        const zoom = target.closest<HTMLElement>('[data-zoom]');
+        if (!zoom) return;
+        const picture = zoom.firstElementChild!.cloneNode(true) as Element;
+        if (picture instanceof HTMLImageElement) picture.sizes = '230vw';
+        // Keep pattern ids unique in the copy.
+        picture.innerHTML = picture.innerHTML.replace(/weave-\d+/g, (id) => `${id}-zoom`);
+        pan.replaceChildren(picture);
+        openDialog(dialog);
+        pan.scrollTo((pan.scrollWidth - pan.clientWidth) / 2, (pan.scrollHeight - pan.clientHeight) / 2);
+        pan.focus();
+      });
+
+      // A mouse pans by pointing. Touch and the arrow keys scroll natively.
+      pan.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        pan.scrollTo(
+          (event.clientX / innerWidth) * (pan.scrollWidth - pan.clientWidth),
+          (event.clientY / innerHeight) * (pan.scrollHeight - pan.clientHeight),
+        );
+      });
+    }
+  }
+  customElements.define('saree-gallery', SareeGallery);
+</script>

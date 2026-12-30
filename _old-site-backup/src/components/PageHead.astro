@@ -1,0 +1,21 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  text?: string;
+}
+const { eyebrow, title, text } = Astro.props;
+---
+
+<div class="page-head">
+  <p class="eyebrow">{eyebrow}</p>
+  <h1 data-rise>{title}</h1>
+  {text && <p class="lead muted">{text}</p>}
+  <slot />
+</div>
+
+<style>
+  .page-head { display: grid; justify-items: start; gap: var(--s4); }
+  h1 { max-width: 14em; font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem); }
+  .lead { max-width: 38em; font-size: var(--text-lg); }
+</style>

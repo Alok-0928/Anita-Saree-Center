@@ -1,0 +1,35 @@
+---
+import TextPage from '../components/TextPage.astro';
+import { addons } from '../data/addons';
+import { inr } from '../lib/format';
+
+const steps = [
+  ['Add stitching to your saree', 'Tick blouse stitching on the saree page before you add it to your bag.'],
+  ['Share your measurements', 'Our tailor confirms bust, waist, shoulder, sleeve and blouse length with you on WhatsApp.'],
+  ['We cut and stitch', 'Your blouse is made in-house from the 0.8 m blouse piece that comes with the saree.'],
+  ['It ships together', 'Saree and blouse leave in one parcel, 5 to 7 days later than an unstitched order.'],
+];
+---
+
+<TextPage eyebrow="Finishing" title="Blouse stitching" text="Made in-house from your saree’s own blouse piece, so everything arrives ready to wear." description="How in-house blouse stitching works, with sample prices for blouses, tassels and finishing." sample="Sample process and prices for this demo. The store will confirm the final terms.">
+  <h2>How it works</h2>
+  <ol>{steps.map(([title, text]) => <li><h3>{title}</h3><span>{text}</span></li>)}</ol>
+  <h2>Price list</h2>
+  <table>
+    <tbody>
+      <tr><td>Fall and pico</td><td>Free</td></tr>
+      {addons.map(({ name, price, note }) => <tr><td>{name}<small>{note}</small></td><td>{inr(price)}</td></tr>)}
+      <tr><td>Designer blouse</td><td>Quoted in-store</td></tr>
+    </tbody>
+  </table>
+  <h2>Good to know</h2>
+  <p>Stitched blouses can’t be exchanged, so check your measurements before we cut.</p>
+  <a class="btn" href="/shop">Shop sarees</a>
+</TextPage>
+
+<style>
+  ol { counter-reset: step; }
+  ol li { position: relative; padding-left: 3.25rem; }
+  ol li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; font: 400 2rem/1 var(--serif); color: var(--gold-text); }
+  h3 { margin-bottom: var(--s1); }
+</style>

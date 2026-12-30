@@ -1,0 +1,25 @@
+---
+import ShopView from '../../components/ShopView.astro';
+import { occasions } from '../../data/occasions';
+import { getSaree, sarees } from '../../data/sarees';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { slugify } from '../../lib/format';
+
+export function getStaticPaths() {
+  return occasions.map((occasion) => ({ params: { occasion: slugify(occasion.name) }, props: { occasion } }));
+}
+const { name, story, saree } = Astro.props.occasion;
+const title = `${name} sarees`;
+---
+
+<BaseLayout title={title} description={`${title} at Anita Saree Centre. ${story}`}>
+  <ShopView
+    title={title}
+    eyebrow="Shop by occasion"
+    story={story}
+    sarees={sarees.filter((s) => s.occasions.includes(name))}
+    cover={getSaree(saree)}
+    coverPhoto={`occasion-${slugify(name)}`}
+    fixed="occasion"
+  />
+</BaseLayout>

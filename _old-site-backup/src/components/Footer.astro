@@ -1,0 +1,54 @@
+---
+import Newsletter from './Newsletter.astro';
+import ZariStrip from './ZariStrip.astro';
+import { footerColumns } from '../data/navigation';
+
+const { newsletter = true } = Astro.props as { newsletter?: boolean };
+---
+
+<ZariStrip />
+<footer class="on-dark">
+  <div class="wrap">
+    <div class="cols">
+      <div class="brand">
+        <p class="name">Anita Saree Centre</p>
+        <p>Handpicked sarees from India’s looms, finished and ready to wear.</p>
+        {newsletter && <div class="news"><Newsletter id="footer-email" /></div>}
+      </div>
+      {
+        footerColumns.map(({ title, links }) => (
+          <nav aria-label={title}>
+            <h2>{title}</h2>
+            <ul>{links.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}</ul>
+          </nav>
+        ))
+      }
+    </div>
+    <p class="note">
+      Sample website for a demo — sarees, prices, address and contact details are placeholders.{' '}
+      <span>Built by Kreative Studio.</span>
+    </p>
+  </div>
+</footer>
+
+<style>
+  footer { background: var(--wine); color: #e5d2b4; padding-block: clamp(3rem, 6vw, 5rem) 6rem; font-size: var(--text-sm); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s7) var(--s5); }
+  .brand { grid-column: 1 / -1; max-width: 27rem; }
+  .name { margin-bottom: var(--s3); font: 400 2rem/1.1 var(--serif); color: var(--paper); }
+  .news { margin-top: var(--s5); }
+  h2 { margin-bottom: var(--s3); font-size: 1.25rem; color: var(--gold-light); }
+  li a { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  li a:hover { color: var(--paper); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 0.35em; }
+  .note { margin-top: var(--s7); padding-top: var(--s5); border-top: 1px solid rgb(255 255 255 / 0.16); font-size: var(--text-xs); color: #cdb397; }
+  .note span { white-space: nowrap; }
+  @media (min-width: 48rem) {
+    footer { padding-bottom: var(--s6); }
+    .cols { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 64rem) {
+    .cols { grid-template-columns: 1.8fr repeat(3, 1fr); }
+    .brand { grid-column: auto; padding-right: var(--s6); }
+    li a { min-height: 2.25rem; }
+  }
+</style>

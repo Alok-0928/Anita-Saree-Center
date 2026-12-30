@@ -1,0 +1,46 @@
+---
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Thank you" description="Your order has been prepared." noindex>
+  <div class="wrap page">
+    <Icon name="flower" />
+    <h1>Thank you!</h1>
+    <p class="lead">Your order is written out in WhatsApp. <b>Press send there</b> to reach us. Our team will then confirm availability and payment.</p>
+    <p class="ref" data-ref hidden>Order reference <b></b></p>
+    <div class="actions">
+      <a class="btn" href="/shop">Keep browsing</a>
+      <button class="text-link" type="button" data-restore hidden>Did not send it? Put the items back in my bag</button>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { $, openDialog } from '../scripts/dom';
+  import { replaceCart } from '../scripts/state';
+
+  try {
+    const order = JSON.parse(sessionStorage.getItem('asc-order') ?? 'null');
+    if (order?.ref) {
+      const ref = $('[data-ref]')!;
+      ref.hidden = false;
+      $('b', ref)!.textContent = order.ref;
+      const restore = $('[data-restore]')!;
+      restore.hidden = false;
+      restore.addEventListener('click', () => {
+        replaceCart(order.items);
+        sessionStorage.removeItem('asc-order');
+        restore.hidden = true;
+        openDialog('bag');
+      });
+    }
+  } catch { /* nothing saved: show the plain message */ }
+</script>
+
+<style>
+  .page { display: grid; justify-items: center; gap: 1rem; padding-block: clamp(3rem, 8vw, 7rem); text-align: center; }
+  .page > :global(svg) { width: 4rem; height: 4rem; color: var(--gold); stroke-width: 0.9; }
+  .ref { padding: 0.625rem 1.25rem; border: 1px solid var(--gold); border-radius: var(--r-pill); background: var(--paper); }
+  .actions { display: grid; justify-items: center; gap: 0.5rem; margin-top: 1rem; }
+</style>

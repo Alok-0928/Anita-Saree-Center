@@ -1,0 +1,65 @@
+---
+import EmptyState from './EmptyState.astro';
+---
+
+<wish-panel>
+  <div class="lines" data-lenis-prevent></div>
+  <div class="empty"><EmptyState title="No saved sarees yet" text="Tap the heart on any saree to save it here." /></div>
+  <p class="sr-only" role="status" data-live></p>
+</wish-panel>
+
+<script>
+  import { getSaree } from '../data/sarees';
+  import { inr } from '../lib/format';
+  import { addToBag, getWishlist, toggleSaved } from '../lib/store';
+  import { thumbHtml } from '../lib/thumb';
+  import { toast } from '../lib/toast';
+
+  class WishPanel extends HTMLElement {
+    #abort = new AbortController();
+
+    connectedCallback() {
+      const { signal } = this.#abort;
+      const lines = this.querySelector<HTMLElement>('.lines')!;
+
+      const render = () => {
+        const hadFocus = lines.contains(document.activeElement);
+        const saved = getWishlist().map(getSaree);
+        this.classList.toggle('is-empty', saved.length === 0);
+        lines.innerHTML = saved
+          .map(
+            (s) => `<div class="line">
+              <span class="media">${thumbHtml(s.slug)}</span>
+              <div><h3><a href="/saree/${s.slug}">${s.name}</a></h3><small>${s.fabric} · ${s.region}</small></div>
+              <strong>${inr(s.price)}</strong>
+              <div class="tools">
+                <button class="btn btn--small" type="button" data-move="${s.slug}" aria-label="Move to bag: ${s.name}">Move to bag</button>
+                <button class="link-btn" type="button" data-drop="${s.slug}" aria-label="Remove ${s.name}">Remove</button>
+              </div>
+            </div>`,
+          )
+          .join('');
+        if (hadFocus) {
+          (lines.querySelector<HTMLElement>('button') ?? this.closest('dialog')?.querySelector<HTMLElement>('[data-close]'))?.focus();
+        }
+      };
+
+      lines.addEventListener('click', (event) => {
+        const { move, drop } = (event.target as Element).closest('button')?.dataset ?? {};
+        const slug = move ?? drop;
+        if (!slug) return;
+        if (move) addToBag(move);
+        toggleSaved(slug);
+        toast(`${getSaree(slug).name} ${move ? 'moved to your bag' : 'removed from wishlist'}`);
+      }, { signal });
+      document.addEventListener('store:change', render, { signal });
+      render();
+    }
+
+    disconnectedCallback() {
+      this.#abort.abort();
+      this.#abort = new AbortController();
+    }
+  }
+  customElements.define('wish-panel', WishPanel);
+</script>

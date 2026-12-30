@@ -1,0 +1,85 @@
+---
+// Two-column form with inline validation. The "done" slot replaces it after sending.
+interface Props {
+  id: string;
+  name: string;
+  button: string;
+}
+const { id, name, button } = Astro.props;
+---
+
+<demo-form id={id} data-name={name}>
+  <form novalidate>
+    <slot />
+    <div class="full">
+      <button class="btn" type="submit">{button}</button>
+      <p class="field-error" data-form-error role="alert"></p>
+    </div>
+  </form>
+  <div class="done on-rose" tabindex="-1" hidden><slot name="done" /></div>
+</demo-form>
+
+<style>
+  demo-form { display: block; }
+  form { display: grid; gap: var(--s5) var(--s4); align-items: start; }
+  .full { grid-column: 1 / -1; }
+  .done { padding: clamp(1.5rem, 4vw, 2.5rem); border-top: 2px solid var(--gold); }
+  .done > :global(h2) { margin-bottom: var(--s3); font-size: 1.75rem; }
+  @media (min-width: 40rem) { form { grid-template-columns: 1fr 1fr; } }
+</style>
+
+<script>
+  import { submitForm } from '../lib/submitForm';
+
+  type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+  class DemoForm extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form')!;
+      const done = this.querySelector<HTMLElement>('.done')!;
+      const formError = this.querySelector('[data-form-error]')!;
+      const controls = [...form.querySelectorAll<Control>('.input')];
+
+      const check = (control: Control) => {
+        const { valueMissing, valid } = control.validity;
+        const blank = control.required && !control.value.trim();
+        const message = valueMissing || blank
+          ? control.dataset.missing || 'Fill in this field.'
+          : valid ? '' : control.dataset.invalid || control.validationMessage;
+        control.setAttribute('aria-invalid', String(message !== ''));
+        document.getElementById(`${control.id}-error`)!.textContent = message;
+        return !message;
+      };
+
+      // Check a field when it is left, then keep it honest while it is being fixed.
+      form.addEventListener('focusout', (event) => {
+        const control = event.target as Control;
+        if (controls.includes(control) && control.value) check(control);
+      });
+      form.addEventListener('input', (event) => {
+        const control = event.target as Control;
+        if (control.getAttribute('aria-invalid') === 'true') check(control);
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        formError.textContent = '';
+        const wrong = controls.filter((control) => !check(control));
+        if (wrong.length) {
+          wrong[0].focus();
+          return;
+        }
+        try {
+          await submitForm(this.dataset.name!, new FormData(form));
+          form.hidden = true;
+          done.hidden = false;
+          done.focus({ preventScroll: true });
+          done.scrollIntoView({ block: 'center' });
+        } catch {
+          formError.textContent = 'That did not go through. Please try again.';
+        }
+      });
+    }
+  }
+  customElements.define('demo-form', DemoForm);
+</script>

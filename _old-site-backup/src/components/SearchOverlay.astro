@@ -1,0 +1,85 @@
+---
+import Icon from './Icon.astro';
+import SareeVisual from './SareeVisual.astro';
+import { sarees } from '../data/sarees';
+import { inr } from '../lib/format';
+
+const popular = [...sarees].sort((a, b) => b.popularity - a.popularity);
+---
+
+<dialog id="search" aria-labelledby="search-title">
+  <search-panel data-lenis-prevent>
+    <div class="wrap">
+      <div class="head">
+        <h2 id="search-title">Search sarees</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close search"><Icon name="close" /></button>
+      </div>
+      <label class="sr-only" for="search-input">Search by name, weave, occasion or colour</label>
+      <input class="input" id="search-input" type="search" placeholder="Try Paithani, wedding or blue" autocomplete="off" autofocus />
+      <p class="status" role="status">Most loved</p>
+      <ul>
+        {
+          popular.map((s) => (
+            <li data-text={[s.name, s.fabric, s.region, s.colour, s.technique, ...s.occasions].join(' ').toLowerCase()}>
+              <a href={`/saree/${s.slug}`}>
+                <span class="pic media" data-thumb={s.slug}><SareeVisual saree={s} view="pallu" sizes="80px" /></span>
+                <span><b>{s.name}</b><small>{inr(s.price)}</small></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </search-panel>
+</dialog>
+
+<style>
+  dialog {
+    --dialog-from: translateY(-1.5rem);
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+    background: var(--paper);
+  }
+  search-panel { display: block; height: 100%; overflow-y: auto; overscroll-behavior: contain; padding-block: var(--s5) var(--s7); }
+  .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s4); }
+  .head .icon-btn { margin-right: -0.625rem; }
+  .input { min-height: 3.5rem; font-size: 1.125rem; }
+  .status { margin-block: var(--s5) var(--s3); color: var(--muted); font-size: var(--text-sm); }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--s3) var(--s5); }
+  li[hidden] { display: none; }
+  li a { display: grid; grid-template-columns: 3.75rem 1fr; gap: var(--s4); align-items: center; text-decoration: none; }
+  li a:hover b { color: var(--maroon); }
+  .pic { height: 5rem; }
+  b { display: block; font: 400 1.0625rem/1.25 var(--serif); }
+  small { font-size: var(--text-sm); color: var(--muted); }
+  @media (min-width: 48rem) {
+    dialog { height: fit-content; }
+    search-panel { height: auto; max-height: 90dvh; }
+  }
+</style>
+
+<script>
+  const LIMIT = 6;
+
+  class SearchPanel extends HTMLElement {
+    connectedCallback() {
+      const input = this.querySelector('input')!;
+      const status = this.querySelector('.status')!;
+      const items = [...this.querySelectorAll<HTMLElement>('li')];
+
+      const update = () => {
+        const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+        const found = items.filter((item) => words.every((word) => item.dataset.text!.includes(word)));
+        const shown = words.length ? found : found.slice(0, LIMIT);
+        items.forEach((item) => (item.hidden = !shown.includes(item)));
+        if (!words.length) status.textContent = 'Most loved';
+        else if (found.length) status.textContent = `${found.length} ${found.length === 1 ? 'saree' : 'sarees'} found`;
+        else status.textContent = 'No sarees match that. Try a weave, an occasion or a colour.';
+      };
+      input.addEventListener('input', update);
+      update();
+    }
+  }
+  customElements.define('search-panel', SearchPanel);
+</script>

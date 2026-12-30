@@ -1,0 +1,25 @@
+---
+import ArchFrame from '../components/ArchFrame.astro';
+import PageHead from '../components/PageHead.astro';
+import SareeVisual from '../components/SareeVisual.astro';
+import { getSaree } from '../data/sarees';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" description="This page could not be found." noindex>
+  <div class="wrap split">
+    <PageHead eyebrow="Page not found" title="This page has come unstitched." text="The link may be old or mistyped. The sarees are still where you left them.">
+      <div class="cta">
+        <a class="btn" href="/shop">Shop sarees</a>
+        <a class="btn btn--line" href="/">Go to the home page</a>
+      </div>
+    </PageHead>
+    <div class="frame"><ArchFrame drift={false}><SareeVisual saree={getSaree('rani-banarasi')} view="pallu" /></ArchFrame></div>
+  </div>
+</BaseLayout>
+
+<style>
+  .split { padding-block: clamp(2.5rem, 6vw, 6rem); }
+  .cta { display: flex; flex-wrap: wrap; gap: var(--s3); }
+  .frame { width: min(100%, 22rem); margin-inline: auto; }
+</style>

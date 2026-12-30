@@ -1,0 +1,29 @@
+---
+/* Divider where the colour changes: the scalloped, stone-set edge of the Shringar sarees.
+   `from` is the colour of the section above, which hangs down over the next one. */
+interface Props {
+  from?: string;
+  to?: string;
+}
+const { from = 'var(--ivory)', to = 'var(--ivory)' } = Astro.props;
+const W = 44;
+const H = 24;
+const dots = Array.from({ length: 8 }, (_, i) => {
+  const angle = (Math.PI * (i + 0.5)) / 8;
+  return `<circle cx='${(W / 2 + 19 * Math.cos(angle)).toFixed(1)}' cy='${(5 + 12.5 * Math.sin(angle)).toFixed(1)}' r='1.35'/>`;
+}).join('');
+const svg = (body: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}'>${body}</svg>`)}")`;
+const edge = svg(`<path d='M0 0H${W}V5C${W} 16 34 22 22 22S0 16 0 5Z'/>`);
+const stones = svg(dots);
+---
+
+<div class="scallop" aria-hidden="true" style={{ '--from': from, '--to': to, '--edge': edge, '--stones': stones }}>
+  <div class="stones sheen" data-inview><i></i></div>
+</div>
+
+<style>
+  .scallop { position: relative; height: 24px; background: var(--to); overflow: hidden; }
+  .scallop::before { content: ''; position: absolute; inset: 0; background: var(--from); mask: var(--edge) center top / 44px 24px repeat-x; }
+  .stones { position: absolute; inset: 0; background: var(--gold); mask: var(--stones) center top / 44px 24px repeat-x; }
+</style>

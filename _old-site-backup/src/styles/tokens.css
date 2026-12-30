@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light;
+
+  /* Colour */
+  --ivory: #fbf6ee;
+  --paper: #fffdf8;
+  --ink: #2b1a16;
+  --muted: #7a665f;
+  --line: #eadfce;
+  --maroon: #6e1423;
+  --wine: #4a0d18;
+  --gold: #c9a24b;
+  --gold-light: #e9d59b;
+  /* Darker gold for small text on light backgrounds: --gold fails AA there. */
+  --gold-text: #7d5a15;
+  --teal: #0f5e5c;
+  --rose: #f4e4dc;
+  --whatsapp: #1f7a4d;
+  --field-line: #978077;
+
+  /* Type */
+  --serif: 'Marcellus', Georgia, serif;
+  --sans: 'Mulish', 'Segoe UI', system-ui, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0313rem;
+  --text-lg: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --h1: clamp(2.375rem, 1.35rem + 4.2vw, 4.5rem);
+  --h2: clamp(1.875rem, 1.35rem + 2.1vw, 3rem);
+  --h3: 1.375rem;
+
+  /* Space */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4rem;
+  --section: clamp(4rem, 2.5rem + 6vw, 8rem);
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 2.5rem);
+  --wrap: 82rem;
+
+  --grid-gap: clamp(0.75rem, 0.4rem + 1.4vw, 1.75rem);
+
+  --radius: 2px;
+  --header-h: 4.25rem;
+  --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --shadow: 0 1.75rem 2.5rem -1.75rem rgb(43 26 22 / 0.35);
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header-h: 5.25rem;
+  }
+}

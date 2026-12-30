@@ -1,0 +1,381 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+  padding-right: var(--scrollbar, 0); /* set in overlays.ts, stops the page shifting */
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ivory);
+  color: var(--ink);
+  font: 400 var(--text-base) / 1.65 var(--sans);
+  overflow-x: clip;
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h1 { font-size: var(--h1); }
+h2 { font-size: var(--h2); }
+h3 { font-size: var(--h3); }
+
+p { margin: 0; }
+a { color: inherit; }
+ul { margin: 0; padding: 0; list-style: none; }
+img, svg, video { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--focus, var(--maroon));
+  outline-offset: 3px;
+}
+
+/* Dark bands switch the focus ring to gold so it stays visible. */
+.on-dark {
+  --focus: var(--gold-light);
+}
+
+/* ---------- layout ---------- */
+.wrap {
+  width: 100%;
+  max-width: calc(var(--wrap) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section { padding-block: var(--section); }
+.muted { color: var(--muted); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--s2);
+  left: var(--s2);
+  z-index: 100;
+  padding: var(--s3) var(--s5);
+  background: var(--maroon);
+  color: var(--paper);
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+[id] { scroll-margin-top: calc(var(--header-h) + 1.5rem); }
+[hidden] { display: none !important; }
+
+/* Panels tinted rose need a darker muted to stay readable. */
+.on-rose {
+  --muted: #6b5850;
+  background: var(--rose);
+}
+
+/* Fills its box with one photo, video or drawing. */
+.media {
+  display: block;
+  overflow: hidden;
+  background: var(--rose);
+}
+.media > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.zoom .media > * { transition: transform 1.4s var(--ease); }
+@media (hover: hover) {
+  .zoom:hover .media > * { transform: scale(1.06); }
+}
+
+.saree-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.75rem, 4vw, 3rem) var(--grid-gap);
+}
+@media (min-width: 48rem) { .saree-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 72rem) { .saree-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.split {
+  display: grid;
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+}
+@media (min-width: 56rem) { .split { grid-template-columns: 1fr 1fr; } }
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--link, var(--maroon));
+  font-weight: 700;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  background: linear-gradient(var(--gold), var(--gold)) 0 calc(100% - 0.5rem) / 100% 1px no-repeat;
+  transition: background-size 0.5s var(--ease);
+}
+.text-link:hover { background-size: 35% 1px; }
+.on-dark { --link: var(--gold-light); }
+
+.sample {
+  padding: 0.75rem 1rem;
+  border-left: 2px solid var(--gold);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+/* ---------- gold ornament eyebrow ---------- */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  font: 700 var(--text-xs) / 1.4 var(--sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.eyebrow::before,
+.eyebrow::after {
+  content: '';
+  flex: none;
+  width: 2.25rem;
+  height: 5px;
+  background:
+    radial-gradient(circle at center, var(--gold) 2.5px, transparent 3px) var(--dot, right) center / 5px 5px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) center / 100% 1px no-repeat;
+}
+.eyebrow::after { --dot: left; }
+@media (max-width: 63.99rem) {
+  .eyebrow { letter-spacing: 0.14em; }
+  .eyebrow::before { width: 1.5rem; }
+  .eyebrow::after { display: none; }
+}
+.on-dark .eyebrow { color: var(--gold-light); }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 3rem;
+  padding: 0.625rem 1.75rem;
+  border: 1.5px solid var(--maroon);
+  border-radius: var(--radius);
+  background: var(--maroon);
+  color: var(--paper);
+  font: 700 var(--text-sm) / 1.3 var(--sans);
+  letter-spacing: 0.03em;
+  text-align: center;
+  text-decoration: none;
+  background-image: linear-gradient(var(--fill, var(--wine)), var(--fill, var(--wine)));
+  background-repeat: no-repeat;
+  background-size: 0 100%;
+  transition: background-size 0.45s var(--ease), border-color 0.35s, color 0.35s;
+}
+.btn:hover { background-size: 100% 100%; border-color: var(--wine); }
+
+.btn--line { --fill: var(--maroon); background-color: transparent; color: var(--maroon); }
+.btn--line:hover { border-color: var(--maroon); color: var(--paper); }
+
+.btn--gold { --fill: var(--gold-light); background-color: var(--gold); border-color: var(--gold); color: var(--wine); }
+.btn--gold:hover { border-color: var(--gold-light); }
+
+.btn--whatsapp { --fill: #17603c; background-color: var(--whatsapp); border-color: var(--whatsapp); color: #fff; }
+.btn--whatsapp:hover { border-color: #17603c; }
+
+.btn--small { min-height: 2.75rem; padding-inline: 1.125rem; }
+
+.btn.is-added::before {
+  content: '';
+  width: 0.875rem;
+  height: 0.5rem;
+  margin-top: -0.25rem;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  rotate: -45deg;
+}
+
+/* Hearts fill from the centre when a saree is saved. */
+[data-wish] svg path { fill: currentColor; fill-opacity: 0; transition: fill-opacity 0.45s; }
+[data-wish][aria-pressed='true'] svg path { fill-opacity: 1; }
+[data-wish][aria-pressed='true'] svg { animation: settle 0.6s var(--ease); }
+@keyframes settle { from { scale: 0.7; } }
+
+.badge.is-pop { animation: pop 0.5s var(--ease); }
+@keyframes pop { 35% { scale: 1.35; } }
+
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--field-line); border-radius: var(--radius); }
+.stepper button { width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; font-size: 1.25rem; }
+.stepper button:hover:enabled { background: var(--rose); }
+.stepper button:disabled { opacity: 0.4; cursor: default; }
+.stepper span { min-width: 1.75rem; text-align: center; font-weight: 700; }
+
+/* ---------- accordions ---------- */
+.accordion { border-bottom: 1px solid var(--line); }
+.accordion summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: 3.5rem;
+  padding-block: var(--s3);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.accordion summary::-webkit-details-marker { display: none; }
+.accordion summary::after {
+  content: '';
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  background:
+    linear-gradient(var(--gold-text), var(--gold-text)) center / 100% 1.5px no-repeat,
+    linear-gradient(var(--gold-text), var(--gold-text)) center / 1.5px 100% no-repeat;
+  transition: background-size 0.3s;
+}
+.accordion[open] summary::after { background-size: 100% 1.5px, 1.5px 0; }
+.accordion p { padding-bottom: var(--s5); color: var(--muted); max-width: 44em; }
+
+.icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transition: background-color 0.3s;
+}
+.icon-btn:hover { background: var(--rose); }
+.icon-btn svg { width: 1.375rem; height: 1.375rem; }
+
+/* ---------- form fields ---------- */
+.field { display: grid; gap: 0.375rem; }
+.field > label { font-weight: 700; font-size: var(--text-sm); }
+
+.input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: 1rem;
+}
+textarea.input { min-height: 7rem; resize: vertical; }
+.input::placeholder { color: var(--muted); opacity: 1; }
+.input[aria-invalid='true'] { border-color: #b3141c; }
+.field-error { font-size: var(--text-sm); color: #a01219; }
+.field-error:empty { display: none; }
+
+/* ---------- arch frame ----------
+   <div class="arch"><div class="arch__inner"><div class="arch__media">…</div></div></div>
+   The curve itself is #arch-clip in BaseLayout. */
+.arch {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  padding: 2px;
+  background: var(--gold);
+  clip-path: url(#arch-clip);
+}
+.arch__inner {
+  height: 100%;
+  padding: clamp(0.5rem, 1vw, 0.75rem);
+  background: var(--paper);
+  clip-path: url(#arch-clip);
+}
+.arch__media {
+  height: 100%;
+  overflow: hidden;
+  background: var(--maroon);
+  clip-path: url(#arch-clip);
+}
+.arch__media > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- dialogs (menu, search, drawers) ---------- */
+dialog {
+  color: inherit;
+  border: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  opacity: 0;
+  transform: var(--dialog-from, none); /* set per dialog */
+  transition:
+    opacity 0.35s var(--ease),
+    transform 0.45s var(--ease),
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+}
+dialog[open] { opacity: 1; transform: none; }
+dialog::backdrop {
+  background: rgb(31 11 14 / 0.5);
+  opacity: 0;
+  transition: opacity 0.35s, overlay 0.45s allow-discrete, display 0.45s allow-discrete;
+}
+dialog[open]::backdrop { opacity: 1; }
+@starting-style {
+  dialog[open] { opacity: 0; transform: var(--dialog-from, none); }
+  dialog[open]::backdrop { opacity: 0; }
+}
+
+/* ---------- motion ----------
+   .motion is set on <html> before paint, only when motion is allowed. */
+/* First-screen text only rises. Fading it in would delay the first paint. */
+.motion [data-rise] { animation: rise 1s var(--ease) backwards; animation-delay: var(--delay, 0s); }
+@keyframes rise { from { transform: translateY(1.5rem); } }
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.35s; }
+
+.motion [data-reveal] { opacity: 0; }
+.motion [data-arch-reveal] { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

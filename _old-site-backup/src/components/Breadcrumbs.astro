@@ -1,0 +1,20 @@
+---
+const { trail, current } = Astro.props as { trail: { label: string; href: string }[]; current: string };
+---
+
+<nav aria-label="Breadcrumb">
+  <ol>
+    {trail.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+    <li aria-current="page"><span>{current}</span></li>
+  </ol>
+</nav>
+
+<style>
+  ol { display: flex; margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); color: var(--muted); }
+  li { display: flex; align-items: center; min-height: 2.75rem; }
+  li:last-child { min-width: 0; }
+  li:last-child span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  li + li::before { content: '/'; margin-inline: 0.5rem; color: var(--gold-text); }
+  a { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; text-decoration: none; }
+  a:hover { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 0.35em; }
+</style>

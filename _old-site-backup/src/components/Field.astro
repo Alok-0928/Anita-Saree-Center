@@ -1,0 +1,50 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  type?: 'text' | 'tel' | 'date' | 'textarea';
+  required?: boolean;
+  options?: string[];
+  placeholder?: string;
+  hint?: string;
+  pattern?: string;
+  /** Shown when the field is empty. */
+  missing?: string;
+  /** Shown when the value is not valid. */
+  invalid?: string;
+  autocomplete?: HTMLInputElement['autocomplete'];
+  maxlength?: number;
+  full?: boolean;
+}
+const { id, label, type = 'text', required = false, options, placeholder, hint, pattern, missing, invalid, autocomplete, maxlength, full } = Astro.props;
+const shared = {
+  id,
+  name: id,
+  required,
+  class: 'input',
+  'aria-describedby': `${hint ? `${id}-hint ` : ''}${id}-error`,
+  'data-missing': missing,
+  'data-invalid': invalid,
+};
+---
+
+<div class:list={['field', { full }]}>
+  <label for={id}>{label}{!required && !options && <span class="optional"> (optional)</span>}</label>
+  {
+    options ? (
+      <select {...shared}>{options.map((o) => <option>{o}</option>)}</select>
+    ) : type === 'textarea' ? (
+      <textarea {...shared} placeholder={placeholder} />
+    ) : (
+      <input {...shared} type={type} placeholder={placeholder} pattern={pattern} autocomplete={autocomplete} maxlength={maxlength} />
+    )
+  }
+  {hint && <p class="hint" id={`${id}-hint`}>{hint}</p>}
+  <p class="field-error" id={`${id}-error`}></p>
+</div>
+
+<style>
+  .full { grid-column: 1 / -1; }
+  .optional { font-weight: 400; color: var(--muted); }
+  .hint { font-size: var(--text-xs); color: var(--muted); }
+</style>

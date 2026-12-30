@@ -1,0 +1,17 @@
+---
+// Slot one image, drawing or VideoFrame. Hidden drift on scroll via parallax.
+const { drift = true } = Astro.props as { drift?: boolean };
+---
+
+<div class="arch">
+  <div class="arch__inner">
+    <div class="arch__media">
+      <div class:list={['media', { drift }]} data-parallax={drift ? 6 : undefined}><slot /></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Taller than the arch, so the parallax never uncovers an edge. */
+  .drift { height: 108%; margin-top: -4%; }
+</style>

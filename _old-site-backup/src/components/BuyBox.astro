@@ -1,0 +1,123 @@
+---
+// Add-ons, quantity and bag buttons with a live total. Used on the product page and in quick view.
+import Icon from './Icon.astro';
+import { addons } from '../data/addons';
+import type { Saree } from '../data/sarees';
+import { inr } from '../lib/format';
+
+interface Props {
+  saree: Saree;
+  prefix: string;
+}
+const { saree, prefix } = Astro.props;
+---
+
+<buy-box data-slug={saree.slug}>
+  <fieldset>
+    <legend>Add finishing</legend>
+    {
+      addons.map(({ id, name, price, note }) => (
+        <div>
+          <label class="addon">
+            <input type="checkbox" name="addon" value={id} aria-describedby={id === 'blouse' ? `${prefix}-measure` : undefined} />
+            <span><b>{name}</b><small>{note}</small></span>
+            <strong>+ {inr(price)}</strong>
+          </label>
+          {id === 'blouse' && (
+            <p class="measure" id={`${prefix}-measure`} hidden>
+              Our tailor confirms bust, waist, shoulder, sleeve and blouse length with you on WhatsApp after you order.{' '}
+              <a href="/blouse-stitching">How stitching works</a>
+            </p>
+          )}
+        </div>
+      ))
+    }
+  </fieldset>
+
+  <div class="row">
+    <div class="stepper" role="group" aria-label="Quantity">
+      <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+      <span data-quantity-text>1</span>
+      <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+    </div>
+    <p class="total" aria-live="polite">Total <strong data-total>{inr(saree.price)}</strong></p>
+  </div>
+
+  <div class="buttons">
+    <button class="btn main-add" type="button" data-add={saree.slug}>Add to bag</button>
+    <button class="btn btn--whatsapp" type="button" data-demo="On the live site this opens WhatsApp with the saree details filled in.">Order on WhatsApp</button>
+    <button class="btn btn--line save" type="button" data-wish={saree.slug} aria-pressed="false" aria-label={`Save ${saree.name} to wishlist`}><Icon name="heart" /></button>
+  </div>
+</buy-box>
+
+<style>
+  buy-box { display: grid; gap: var(--s5); }
+  fieldset { display: grid; gap: var(--s2); margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { margin-bottom: var(--s3); padding: 0; font-weight: 700; font-size: var(--text-sm); }
+  .addon {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--s3);
+    min-height: 3.75rem;
+    padding: 0.625rem var(--s4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    cursor: pointer;
+    transition: border-color 0.3s, background-color 0.3s;
+  }
+  .addon:hover { border-color: var(--field-line); }
+  .addon:has(:checked) { border-color: var(--maroon); background: var(--rose); --muted: #6b5850; }
+  .addon input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--maroon); }
+  .addon b, .addon small { display: block; }
+  .addon small { font-size: var(--text-xs); color: var(--muted); }
+  .addon strong { white-space: nowrap; }
+  .measure { padding: var(--s3) var(--s4); border-left: 2px solid var(--gold); font-size: var(--text-sm); line-height: 1.55; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); }
+  .total strong { margin-left: 0.375rem; font-size: 1.375rem; }
+  .buttons { display: grid; grid-template-columns: 1fr 3rem; gap: var(--s2); }
+  .buttons .btn { padding-inline: 0.75rem; }
+  .btn--whatsapp { grid-row: 2; grid-column: 1 / -1; }
+  .save :global(svg) { width: 1.375rem; height: 1.375rem; flex: none; }
+</style>
+
+<script>
+  import type { AddonId } from '../data/addons';
+  import { inr } from '../lib/format';
+  import { clampQuantity, unitPrice } from '../lib/store';
+  import { store as shop } from '../data/store';
+
+  class BuyBox extends HTMLElement {
+    connectedCallback() {
+      const slug = this.dataset.slug!;
+      const add = this.querySelector<HTMLElement>('.main-add')!;
+      const measure = this.querySelector<HTMLElement>('.measure')!;
+      let quantity = 1;
+
+      const update = () => {
+        const chosen = [...this.querySelectorAll<HTMLInputElement>('[name="addon"]:checked')].map((i) => i.value as AddonId);
+        const total = inr(unitPrice(slug, chosen) * quantity);
+        this.querySelector('[data-quantity-text]')!.textContent = String(quantity);
+        this.querySelector('[data-total]')!.textContent = total;
+        this.querySelector<HTMLButtonElement>('[data-step="-1"]')!.disabled = quantity <= 1;
+        this.querySelector<HTMLButtonElement>('[data-step="1"]')!.disabled = quantity >= shop.maxQuantity;
+        measure.hidden = !chosen.includes('blouse');
+        add.dataset.quantity = String(quantity);
+        add.dataset.addons = chosen.join(',');
+        this.dispatchEvent(new CustomEvent('buy:change', { bubbles: true, detail: total }));
+      };
+      this.addEventListener('change', update);
+      this.addEventListener('click', (event) => {
+        const step = (event.target as Element).closest<HTMLElement>('[data-step]')?.dataset.step;
+        if (!step) return;
+        quantity = clampQuantity(quantity + Number(step));
+        update();
+      });
+      update();
+    }
+  }
+  customElements.define('buy-box', BuyBox);
+</script>

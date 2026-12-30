@@ -1,0 +1,17 @@
+---
+import TextPage from '../components/TextPage.astro';
+import { faq } from '../data/faq';
+---
+
+<TextPage eyebrow="Questions" title="Good to know" text="Questions we hear every day at the counter." description="Answers on fall and pico, blouse stitching, delivery, exchange, cash on delivery and silk purity." sample="Sample policies for this demo. The store will confirm the final terms.">
+  <div class="list">
+    {faq.map(({ q, a }, i) => <details class="accordion" open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}
+  </div>
+  <h2>Still have a question?</h2>
+  <p>Come to the store to see and drape any saree before you decide.</p>
+  <a class="btn" href="/bridal#book">Book a store visit</a>
+</TextPage>
+
+<style>
+  .list { margin-top: var(--s5); }
+</style>

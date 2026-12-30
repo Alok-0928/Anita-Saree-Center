@@ -1,0 +1,42 @@
+---
+/* Model photos drifting slowly behind one line and a button. The strip holds the photos twice, so the loop has no seam. */
+import Photo from './Photo.astro';
+const photos = ['01-peach-shaded-zari', '07-mint-embroidered-georgette', '10-rani-siroski-jhalar', '11-mustard-bandhani-zari'];
+---
+
+<section class="band on-dark" aria-labelledby="band-title" data-inview data-band>
+  <div class="track" aria-hidden="true">
+    {[...photos, ...photos].map((name) => <div><Photo src={`02-Model-Photos/${name}.jpg`} alt="" sizes="(min-width: 48rem) 450px, 300px" /></div>)}
+  </div>
+  <div class="wrap">
+    <h2 id="band-title">Handpicked sarees, ready to wear.</h2>
+    <a class="btn btn--gold" href="/new-arrivals">Shop new arrivals</a>
+  </div>
+  <button class="hold" type="button" aria-label="Pause moving photos" data-band-pause><i></i></button>
+</section>
+
+<style>
+  .band { position: relative; isolation: isolate; height: 32rem; overflow: hidden; background: var(--wine); color: var(--paper); }
+  .track { position: absolute; inset: 0 auto 0 0; display: flex; width: max-content; }
+  .track div { width: max(19rem, 26vw); height: 100%; }
+  .track :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 52% 0; }
+  .band::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(74 13 24 / 0.94) 0%, rgb(74 13 24 / 0.84) 38%, rgb(74 13 24 / 0) 72%); }
+  .wrap { position: absolute; inset: auto 0 0; z-index: 1; padding-block: 2.25rem; }
+  h2 { max-width: 11em; font-size: clamp(2rem, 1.2rem + 2.8vw, 3.5rem); }
+  .btn { margin-top: 1.5rem; }
+  .hold { position: absolute; top: 0.75rem; right: 0.75rem; z-index: 1; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: rgb(74 13 24 / 0.72); }
+  .hold i { width: 10px; height: 12px; border: solid var(--gold-light); border-width: 0 3px; }
+  .is-paused .hold i { width: 0; height: 0; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent var(--gold-light); }
+  :global(html:not(.motion)) .hold { display: none; }
+
+  :global(.motion) .track { animation: drift 48s linear infinite; animation-play-state: paused; }
+  :global(.motion) .is-in:not(.is-paused) .track { animation-play-state: running; }
+  @media (hover: hover) { :global(.motion) .band.is-in:hover .track { animation-play-state: paused; } }
+  @keyframes drift { to { transform: translateX(-50%); } }
+  @media (min-width: 48rem) {
+    .band { height: clamp(28rem, 40vw, 36rem); }
+    .band::after { background: linear-gradient(to right, rgb(74 13 24 / 0.95) 0%, rgb(74 13 24 / 0.86) 38%, rgb(74 13 24 / 0.08) 78%); }
+    .wrap { inset: 0 0 auto; height: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+    h2 { max-width: min(11em, 46vw); }
+  }
+</style>

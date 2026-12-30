@@ -1,0 +1,23 @@
+{
+  "name": "anita-saree-centre",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/marcellus": "^6.0.0",
+    "@fontsource/mulish": "^6.0.1",
+    "astro": "^7.5.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "node": "^22.24.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.9.3"
+  }
+}

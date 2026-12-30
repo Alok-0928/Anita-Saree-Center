@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import { photo } from '../lib/images';
+
+interface Props {
+  /** "folder/file.jpg" inside public/Saree-Website-Images */
+  src: string;
+  alt: string;
+  sizes: string;
+  widths?: number[];
+  eager?: boolean;
+  class?: string;
+}
+const { src, alt, sizes, widths = [240, 360, 480, 627], eager = false, class: className, ...rest } = Astro.props;
+const image = photo(src);
+const usable = widths.filter((w) => w <= image.width);
+---
+
+<Image
+  src={image}
+  alt={alt}
+  widths={usable.length ? usable : [image.width]}
+  sizes={sizes}
+  format="webp"
+  quality={image.width > 1000 ? 60 : 78}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : undefined}
+  class={className}
+  {...rest}
+/>

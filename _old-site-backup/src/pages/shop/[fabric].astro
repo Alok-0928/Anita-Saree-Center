@@ -1,0 +1,18 @@
+---
+import ShopView from '../../components/ShopView.astro';
+import { FABRICS, sarees } from '../../data/sarees';
+import { fabricStory } from '../../data/weaves';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { slugify } from '../../lib/format';
+
+export function getStaticPaths() {
+  return FABRICS.map((fabric) => ({ params: { fabric: slugify(fabric) }, props: { fabric } }));
+}
+const { fabric } = Astro.props;
+const list = sarees.filter((s) => s.fabric === fabric);
+const title = `${fabric} sarees`;
+---
+
+<BaseLayout title={title} description={`${title} at Anita Saree Centre. ${fabricStory(fabric)}`}>
+  <ShopView title={title} eyebrow="Shop by weave" story={fabricStory(fabric)} sarees={list} cover={list[0]} coverPhoto={`weave-${slugify(fabric)}`} fixed="fabric" />
+</BaseLayout>

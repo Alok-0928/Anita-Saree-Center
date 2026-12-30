@@ -1,0 +1,87 @@
+---
+import PageHead from '../components/PageHead.astro';
+import SareeVisual from '../components/SareeVisual.astro';
+import { getSaree } from '../data/sarees';
+import { weaves } from '../data/weaves';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { slugify } from '../lib/format';
+---
+
+<BaseLayout title="Weave guide" description="Where Banarasi, Kanjivaram, Paithani, Chanderi, Bandhani and other Indian sarees come from, how they are made, how they feel and when to wear them.">
+  <div class="wrap top">
+    <PageHead eyebrow="The weaves" title="Know what you’re wearing" text="A short guide to the sarees we stock: where they’re woven, how they feel, and when to wear them." />
+  </div>
+  <div class="wrap layout">
+    <nav aria-label="Weaves on this page" data-lenis-prevent>
+      <ul>{weaves.map(({ name }) => <li><a href={`#${slugify(name)}`}>{name}</a></li>)}</ul>
+    </nav>
+    <div>
+      {
+        weaves.map((weave) => (
+          <article id={slugify(weave.name)}>
+            <div class="media"><SareeVisual saree={getSaree(weave.saree)} view="border-closeup" photo={`weave-${slugify(weave.name)}`} alt={`${weave.name} weave, close up`} sizes="(min-width: 48rem) 28vw, 92vw" /></div>
+            <div class="text">
+              <p class="muted">{weave.region}</p>
+              <h2>{weave.name}</h2>
+              <p>{weave.summary}</p>
+              <dl>
+                <div><dt>How it’s made</dt><dd>{weave.made}</dd></div>
+                <div><dt>How it feels</dt><dd>{weave.feel}</dd></div>
+                <div><dt>When to wear it</dt><dd>{weave.wear}</dd></div>
+              </dl>
+              <a class="text-link" href={`/shop/${slugify(weave.fabric)}`}>Shop {weave.fabric === weave.name ? weave.name : `${weave.name} and other cottons`}</a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .top { padding-block: clamp(2.5rem, 5vw, 5rem) var(--s6); }
+  .layout { padding-bottom: var(--section); }
+  .layout > * { min-width: 0; }
+  nav { position: sticky; top: 0; z-index: 5; margin-inline: calc(var(--gutter) * -1); background: var(--ivory); border-block: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  nav ul { display: flex; gap: var(--s5); width: max-content; padding-inline: var(--gutter); }
+  nav a { display: flex; align-items: center; min-width: 2.75rem; min-height: 3rem; font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
+  nav a:hover, nav a[aria-current] { color: var(--maroon); box-shadow: inset 0 -2px var(--gold); }
+  article { display: grid; gap: var(--s5); padding-block: clamp(2rem, 5vw, 4rem); border-bottom: 1px solid var(--line); }
+  article .media { aspect-ratio: 4 / 3; }
+  .text { display: grid; justify-items: start; align-content: start; gap: var(--s3); }
+  dl { display: grid; gap: var(--s3); margin: var(--s2) 0 0; }
+  dt { font-weight: 700; font-size: var(--text-sm); color: var(--maroon); }
+  dd { margin: 0; max-width: 38em; }
+  @media (min-width: 48rem) {
+    article { grid-template-columns: 1fr 1.6fr; gap: clamp(2rem, 4vw, 4rem); }
+    article .media { aspect-ratio: 4 / 5; align-self: start; }
+  }
+  @media (min-width: 64rem) {
+    .layout { display: grid; grid-template-columns: 12rem 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+    nav { top: calc(var(--header-h) + 1rem); margin: 0; border: 0; overflow: visible; }
+    nav ul { display: block; width: auto; padding: 0; border-left: 1px solid var(--line); }
+    nav a { min-height: 2.5rem; padding-left: var(--s4); }
+    nav a:hover, nav a[aria-current] { box-shadow: inset 2px 0 var(--maroon); }
+    article:first-child { padding-top: 0; }
+  }
+</style>
+
+<script>
+  /** Marks the weave being read in the index. */
+  function watchIndex() {
+    const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.layout nav a')].map((a) => [a.hash.slice(1), a]));
+    if (!links.size) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        links.forEach((link, id) => (id === target.id ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current')));
+        const link = links.get(target.id)!;
+        const nav = link.closest('nav')!;
+        nav.scrollTo({ left: link.offsetLeft - nav.clientWidth / 2 + link.clientWidth / 2 });
+      }
+    }, { rootMargin: '-35% 0px -60%' });
+    document.querySelectorAll('.layout article').forEach((article) => observer.observe(article));
+  }
+  watchIndex();
+  document.addEventListener('astro:after-swap', watchIndex);
+</script>

@@ -1,0 +1,62 @@
+:root {
+  color-scheme: light;
+
+  /* Brand colours */
+  --maroon: #6e1423;
+  --wine: #4a0d18;
+  --gold: #c9a24b;
+  --gold-light: #ecd79c;
+  --ivory: #fbf6ee;
+  --teal: #0f5e5c; /* small accents only: savings, free shipping */
+  --ink: #2a1a1a;
+
+  /* Supporting tints, taken from the walls in the photos */
+  --paper: #fffdf9;
+  --blush: #f5e8dd;
+  --sand: #ecdcc9;
+  --line: #e7d9c5;
+  --muted: #6d5a54;
+  --gold-text: #7d5a15; /* gold dark enough for small text on ivory */
+  --field-line: #978077;
+  --error: #a01219;
+  --marigold: #f6b73c;
+  --whatsapp: #1f7a4d;
+
+  /* Type */
+  --serif: 'Marcellus', Georgia, serif;
+  --sans: 'Mulish', 'Segoe UI', system-ui, sans-serif;
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-md: 1.0313rem;
+  --t-lg: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --t-h1: clamp(2.125rem, 1.3rem + 3.3vw, 3.75rem);
+  --t-h2: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  --t-h3: 1.3125rem;
+
+  /* Space */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4rem;
+  --section: clamp(3.5rem, 2.25rem + 5vw, 7rem);
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 2.5rem);
+  --wrap: 82rem;
+  --gap: clamp(0.75rem, 0.4rem + 1.4vw, 1.75rem);
+
+  /* Shape and depth */
+  --r-s: 4px;
+  --r-m: 10px;
+  --r-pill: 99px;
+  --shadow: 0 1.5rem 2.5rem -1.5rem rgb(74 13 24 / 0.32);
+  --shadow-pop: 0 1.25rem 3rem -0.75rem rgb(74 13 24 / 0.28);
+
+  --header-h: 4rem;
+  --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+@media (min-width: 64rem) {
+  :root { --header-h: 5.25rem; }
+}

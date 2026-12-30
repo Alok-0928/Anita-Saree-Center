@@ -1,0 +1,80 @@
+---
+import PageHead from '../components/PageHead.astro';
+import SareeVisual from '../components/SareeVisual.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { faq } from '../data/faq';
+import { getSaree } from '../data/sarees';
+import { store } from '../data/store';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { clothingStore } from '../lib/jsonLd';
+
+const rooms = [
+  { photo: 'store-front', saree: 'maroon-patola', label: 'The shop floor, arranged by weave' },
+  { photo: 'store-bridal-room', saree: 'wine-kanjivaram', label: 'The bridal room, first floor' },
+  { photo: 'store-counter', saree: 'coral-tant', label: 'The finishing counter' },
+];
+---
+
+<BaseLayout title="Visit the store" description="Visit Anita Saree Centre to see and drape sarees in person. Walk in any day, or book a time with a stylist." jsonLd={clothingStore(Astro.site!)}>
+  <section class="section top">
+    <div class="wrap split">
+      <PageHead eyebrow="Visit us" title="Come drape them in person." text="Our store is arranged by weave, with a quiet bridal room on the first floor. Walk in any day, or book a time so a stylist is ready for you.">
+        <dl>
+          <div><dt>Address</dt><dd>{store.address}</dd></div>
+          <div><dt>Hours</dt><dd>{store.hours}</dd></div>
+          <div><dt>Phone and WhatsApp</dt><dd>{store.phone}</dd></div>
+          <div><dt>Email</dt><dd>{store.email}</dd></div>
+        </dl>
+        <p class="sample">Sample address and contact details for this demo.</p>
+        <div class="cta">
+          <a class="btn" href="/bridal#book">Book a visit</a>
+          <button class="btn btn--line" type="button" data-demo="On the live site this opens directions in Google Maps.">Get directions</button>
+        </div>
+      </PageHead>
+      <figure class="map">
+        <svg viewBox="0 0 520 440" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Placeholder map with a pin at the store">
+          <rect width="520" height="440" fill="#f4e4dc" />
+          <path d="M0 120h520M0 290h520M140 0v440M370 0v440" stroke="#fffdf8" stroke-width="18" />
+          <path d="M0 205h520M255 0v440" stroke="#fffdf8" stroke-width="8" />
+          <path d="M30 25h85v70H30zM165 145h70v45h-70zM165 220h70v50h-70zM395 315h95v90h-95zM395 25h95v70h-95zM30 145h85v120H30zM165 25h70v70h-70z" fill="#ead7cc" />
+          <circle cx="312" cy="350" r="38" fill="#d9e7dc" />
+          <g transform="translate(255 205)"><path d="M0-52c-20 0-34 15-34 33C-34 6 0 34 0 34S34 6 34-19c0-18-14-33-34-33Z" fill="#6e1423" /><circle cy="-20" r="11" fill="#c9a24b" /></g>
+        </svg>
+        <figcaption class="muted">Placeholder map. The real one goes here once the address is confirmed.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section rooms-section">
+    <div class="wrap">
+      <SectionHead eyebrow="Inside" title="A look around the store" text="Illustrations stand in here until the store’s own photos arrive." />
+      <ul class="rooms">
+        {rooms.map(({ photo, saree, label }) => <li data-reveal><div class="media"><SareeVisual saree={getSaree(saree)} view="worn" photo={photo} alt="" sizes="(min-width: 48rem) 32vw, 92vw" /></div><p>{label}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap narrow">
+      <SectionHead eyebrow="Good to know" title="Questions we hear at the counter" link={{ label: 'See all questions', href: '/faq' }} />
+      {faq.slice(0, 3).map(({ q, a }) => <details class="accordion"><summary>{q}</summary><p>{a}</p></details>)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .top { padding-top: clamp(2.5rem, 5vw, 5rem); }
+  dl { width: 100%; margin: 0; border-top: 1px solid var(--gold); }
+  dl div { padding-block: var(--s3); border-bottom: 1px solid var(--line); }
+  dt { font-size: var(--text-sm); color: var(--muted); }
+  dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .cta { display: flex; flex-wrap: wrap; gap: var(--s3); }
+  .map { margin: 0; }
+  .map svg { width: 100%; aspect-ratio: 1; }
+  figcaption { margin-top: var(--s2); font-size: var(--text-sm); }
+  .rooms-section { background: var(--paper); }
+  .rooms { display: grid; gap: var(--s6) var(--grid-gap); }
+  .rooms .media { aspect-ratio: 4 / 3; margin-bottom: var(--s3); }
+  @media (min-width: 48rem) { .rooms { grid-template-columns: repeat(3, 1fr); } .rooms .media { aspect-ratio: 4 / 5; } }
+  .narrow { max-width: 58rem; }
+</style>

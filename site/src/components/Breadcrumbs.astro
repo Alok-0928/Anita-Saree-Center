@@ -1,0 +1,26 @@
+---
+import type { Crumb } from '../lib/jsonLd';
+interface Props {
+  crumbs: Crumb[];
+}
+const { crumbs } = Astro.props;
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    {crumbs.map(({ name, href }, i) => (
+      <li>{i === crumbs.length - 1 ? <span aria-current="page">{name}</span> : <a href={href}>{name}</a>}</li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  ol { display: flex; font-size: var(--t-xs); color: var(--muted); }
+  li { display: flex; align-items: center; }
+  li:last-child { min-width: 0; }
+  li a { white-space: nowrap; }
+  li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  li + li::before { content: '/'; padding-inline: 0.5rem; color: var(--gold-text); }
+  a { text-decoration: none; padding-block: 0.5rem; }
+  a:hover { color: var(--maroon); text-decoration: underline; }
+</style>

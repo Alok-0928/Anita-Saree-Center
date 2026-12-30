@@ -1,0 +1,95 @@
+---
+// Muted looping video that plays only while on screen. Falls back to a photo or drawing.
+import { getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import SareeVisual from './SareeVisual.astro';
+import type { PhotoView, Saree } from '../data/sarees';
+import { findPhoto, findVideo } from '../lib/media';
+
+interface Props {
+  /** Video file name. The poster photo has the same name unless `poster` is set. */
+  name: string;
+  poster?: string;
+  label: string;
+  saree: Saree;
+  view?: PhotoView;
+  eager?: boolean;
+  sizes?: string;
+}
+const { name, poster: posterName = name, label, saree, view = 'front-drape', eager, sizes = '(min-width: 48rem) 40vw, 90vw' } = Astro.props;
+const src = findVideo(name);
+const photo = findPhoto(posterName);
+const poster = src && photo ? (await getImage({ src: photo, width: Math.min(1080, photo.width) })).src : undefined;
+---
+
+{
+  src ? (
+    <loop-video class="media">
+      <video src={src} poster={poster} muted playsinline loop preload="metadata" aria-label={label} />
+      <button type="button" aria-label="Pause video">
+        <span class="pause"><Icon name="pause" /></span>
+        <span class="play"><Icon name="play" /></span>
+      </button>
+    </loop-video>
+  ) : (
+    <SareeVisual saree={saree} view={view} photo={posterName} alt={label} eager={eager} sizes={sizes} />
+  )
+}
+
+<style>
+  loop-video { position: relative; display: block; }
+  button {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    bottom: 1rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: -1.375rem;
+    padding: 0.625rem;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(43 26 22 / 0.6);
+    color: var(--paper);
+  }
+  .play, .is-paused .pause { display: none; }
+  .is-paused .play { display: block; }
+</style>
+
+<script>
+  import { motionAllowed } from '../lib/motion';
+
+  class LoopVideo extends HTMLElement {
+    #observer?: IntersectionObserver;
+
+    connectedCallback() {
+      const video = this.querySelector('video')!;
+      const button = this.querySelector('button')!;
+      let wanted = motionAllowed();
+      let visible = false;
+      video.muted = true;
+
+      const update = () => {
+        button.classList.toggle('is-paused', !wanted);
+        button.setAttribute('aria-label', wanted ? 'Pause video' : 'Play video');
+        if (wanted && visible) video.play().catch(() => {});
+        else video.pause();
+      };
+      button.addEventListener('click', () => {
+        wanted = !wanted;
+        update();
+      });
+      this.#observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        update();
+      });
+      this.#observer.observe(this);
+      update();
+    }
+
+    disconnectedCallback() {
+      this.#observer?.disconnect();
+    }
+  }
+  customElements.define('loop-video', LoopVideo);
+</script>

@@ -1,0 +1,73 @@
+---
+import Icon from '../components/Icon.astro';
+import { store } from '../config/store';
+import Base from '../layouts/Base.astro';
+
+const states = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Lakshadweep', 'Puducherry'];
+const payments = [...(store.codEnabled ? ['Cash on Delivery'] : []), 'UPI on confirmation'];
+---
+
+<Base title="Checkout" description="Send your saree order on WhatsApp." noindex>
+  <div class="wrap page" data-checkout>
+    <h1>Checkout</h1>
+    <div class="empty" data-empty hidden>
+      <p>Your bag is empty, so there is nothing to check out yet.</p>
+      <a class="btn" href="/shop">Shop sarees</a>
+    </div>
+    <div class="cols" data-filled>
+      <form id="checkout" novalidate>
+        <h2>Where should we send it?</h2>
+        <div class="fields">
+          <div class="field wide"><label for="name">Full name</label><input class="input" id="name" name="name" autocomplete="name" required maxlength="80" /><p class="field-error" id="name-e"></p></div>
+          <div class="field"><label for="phone">Phone (WhatsApp)</label><input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="16" /><p class="field-error" id="phone-e"></p></div>
+          <div class="field"><label for="email">Email <small>(optional)</small></label><input class="input" id="email" name="email" type="email" autocomplete="email" maxlength="120" /><p class="field-error" id="email-e"></p></div>
+          <div class="field wide"><label for="address">Address</label><textarea class="input" id="address" name="address" autocomplete="street-address" required maxlength="300" placeholder="House number, street, area, landmark"></textarea><p class="field-error" id="address-e"></p></div>
+          <div class="field"><label for="pincode">PIN code</label><input class="input" id="pincode" name="pincode" inputmode="numeric" autocomplete="postal-code" required maxlength="7" /><p class="field-error" id="pincode-e"></p></div>
+          <div class="field"><label for="city">City</label><input class="input" id="city" name="city" autocomplete="address-level2" required maxlength="60" /><p class="field-error" id="city-e"></p></div>
+          <div class="field wide"><label for="state">State</label>
+            <select class="input" id="state" name="state" autocomplete="address-level1" required><option value="">Choose a state</option>{states.map((s) => <option>{s}</option>)}</select><p class="field-error" id="state-e"></p></div>
+          <div class="field wide"><label for="note">Delivery note <small>(optional)</small></label><input class="input" id="note" name="note" maxlength="200" /></div>
+        </div>
+        <fieldset>
+          <legend><h2>How would you like to pay?</h2></legend>
+          {payments.map((p, i) => <label class="pay"><input type="radio" name="payment" value={p} checked={i === 0} />{p}</label>)}
+        </fieldset>
+      </form>
+      <aside class="summary" aria-label="Order summary">
+        <h2>Your order</h2>
+        <ul class="mini-lines" data-lines></ul>
+        <div data-totals></div>
+        <p class="field-error" data-stock-error role="alert"></p>
+        <button class="btn btn--whatsapp btn--full" type="submit" form="checkout" data-place><Icon name="chat" /> Place order on WhatsApp</button>
+        <div class="blocked" data-blocked hidden>
+          <p>Your browser stopped WhatsApp from opening.</p>
+          <a class="btn btn--whatsapp btn--full" target="_blank" rel="noopener" href="#">Open WhatsApp to send the order</a>
+        </div>
+        <p class="muted small">Our team will confirm availability and payment on WhatsApp. Your details go into the WhatsApp message only; this website does not store them.</p>
+        <a class="text-link" href="/cart">Edit bag or coupon</a>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<script>import '../scripts/checkout';</script>
+
+<style>
+  .page { padding-block: clamp(1.5rem, 4vw, 3rem) var(--section); min-height: 60vh; }
+  h1 { margin-bottom: 1.5rem; }
+  h2 { font-size: 1.5rem; }
+  .empty { padding-block: 2rem; }
+  .empty .btn { margin-top: 1.25rem; }
+  .cols { display: grid; gap: 2rem clamp(2rem, 5vw, 5rem); align-items: start; }
+  .fields { display: grid; gap: 1.125rem 1rem; margin-block: 1.125rem 2.25rem; }
+  .pay { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; margin-top: 0.625rem; padding-inline: 1rem; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--paper); cursor: pointer; }
+  .pay:has(:checked) { border-color: var(--maroon); box-shadow: inset 0 0 0 1px var(--maroon); }
+  .mini-lines { display: grid; gap: 0.875rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  .mini-lines :global(li) { display: grid; grid-template-columns: 3.5rem 1fr auto; gap: 0.875rem; font-size: var(--t-sm); line-height: 1.4; overflow-wrap: anywhere; }
+  .mini-lines :global(img) { width: 3.5rem; height: 3.5rem; border-radius: 8px; object-fit: cover; }
+  .mini-lines :global(small) { display: block; color: var(--muted); }
+  .summary .text-link { justify-self: start; }
+  .blocked { display: grid; gap: 0.5rem; font-size: var(--t-sm); }
+  @media (min-width: 40rem) { .fields { grid-template-columns: 1fr 1fr; } .wide { grid-column: 1 / -1; } }
+  @media (min-width: 60rem) { .cols { grid-template-columns: minmax(0, 1fr) 25rem; } .summary { position: sticky; top: 6rem; } }
+</style>

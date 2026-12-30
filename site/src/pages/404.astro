@@ -1,0 +1,20 @@
+---
+import Arch from '../components/Arch.astro';
+import Photo from '../components/Photo.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found" description="This page could not be found." noindex>
+  <div class="wrap page">
+    <div class="pic"><Arch><Photo src="03-Fabric-Closeups/11-mustard-bandhani-zari.jpg" alt="" sizes="240px" eager /></Arch></div>
+    <h1>This page has slipped out of its folds</h1>
+    <p class="lead">The link may be old, or the saree may have found a home.</p>
+    <div class="cta"><a class="btn" href="/shop">Shop all sarees</a><button class="text-link" type="button" data-open="search">Search instead</button></div>
+  </div>
+</Base>
+
+<style>
+  .page { display: grid; justify-items: center; gap: 1rem; padding-block: clamp(2.5rem, 6vw, 5rem); text-align: center; }
+  .pic { width: 14rem; }
+  .cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem 1.5rem; margin-top: 0.75rem; }
+</style>

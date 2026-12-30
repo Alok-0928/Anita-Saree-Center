@@ -1,0 +1,12 @@
+---
+import Listing from '../components/Listing.astro';
+import { allSarees, newest } from '../lib/sarees';
+---
+
+<Listing
+  title="New arrivals"
+  description="The newest sarees at Anita Saree Centre: shaded zari georgette, embroidered georgette and bandhani, with free fall and pico."
+  intro="Just unpacked, and hoping to go home with you."
+  sarees={newest(await allSarees())}
+  crumbs={[{ name: 'New arrivals', href: '/new-arrivals' }]}
+/>

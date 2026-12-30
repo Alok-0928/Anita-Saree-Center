@@ -1,0 +1,45 @@
+---
+import { collections } from '../data/collections';
+import { occasions } from '../data/occasions';
+import Dialog from './Dialog.astro';
+import Photo from './Photo.astro';
+
+const links = [
+  { href: '/shop', label: 'Shop all' },
+  { href: '/new-arrivals', label: 'New arrivals' },
+];
+const more = [
+  { href: '/wishlist', label: 'Wishlist' },
+  { href: '/visit', label: 'Visit store' },
+  { href: '/about', label: 'About us' },
+  { href: '/faq', label: 'Questions' },
+];
+---
+
+<Dialog id="menu" title="Menu" kind="left">
+  <nav aria-label="Mobile">
+    {links.map((l) => <a class="big" href={l.href}>{l.label}</a>)}
+    <h2>Collections</h2>
+    <ul>
+      {collections.map((c) => (
+        <li><a class="row" href={`/collections/${c.slug}`}><Photo src={c.cover} alt="" sizes="48px" widths={[120]} />{c.name}</a></li>
+      ))}
+    </ul>
+    <h2>Occasions</h2>
+    <ul class="chips">{occasions.map((o) => <li><a href={`/occasions/${o.slug}`}>{o.name}</a></li>)}</ul>
+    <ul class="more">{more.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+  </nav>
+</Dialog>
+
+<style>
+  nav { padding: 1rem 1.25rem 3rem; }
+  a { text-decoration: none; }
+  .big { display: flex; align-items: center; min-height: 3.25rem; font: 400 1.625rem/1.2 var(--serif); }
+  h2 { margin: 1.25rem 0 0.5rem; font: 700 var(--t-sm) / 1.4 var(--sans); color: var(--gold-text); }
+  .row { display: flex; align-items: center; gap: 0.875rem; min-height: 3.75rem; border-bottom: 1px solid var(--line); font-weight: 600; }
+  .row :global(img) { width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chips a { display: flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--ivory); font-size: var(--t-sm); }
+  .more { margin-top: 1.5rem; }
+  .more a { display: flex; align-items: center; min-height: 2.75rem; }
+</style>

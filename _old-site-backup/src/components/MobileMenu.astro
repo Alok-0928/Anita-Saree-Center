@@ -1,0 +1,89 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { colourLinks, mainLinks, occasionLinks, weaveLinks } from '../data/navigation';
+
+const groups = [
+  { title: 'Shop by weave', links: weaveLinks },
+  { title: 'Shop by occasion', links: occasionLinks },
+];
+---
+
+<dialog id="menu" aria-label="Menu">
+  <div class="panel" data-lenis-prevent>
+    <div class="top">
+      <button class="icon-btn" type="button" data-close aria-label="Close menu"><Icon name="close" /></button>
+      <Logo />
+    </div>
+    <nav aria-label="Menu">
+      <a class="big" href="/shop">All sarees</a>
+      {
+        groups.map(({ title, links }) => (
+          <details name="menu">
+            <summary class="big">{title}<Icon name="chevron" /></summary>
+            <ul>{links.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}</ul>
+          </details>
+        ))
+      }
+      <details name="menu">
+        <summary class="big">Shop by colour<Icon name="chevron" /></summary>
+        <ul>
+          {
+            colourLinks.map(({ label, hex, href }) => (
+              <li><a href={href}><i style={`background:${hex}`} />{label}</a></li>
+            ))
+          }
+        </ul>
+      </details>
+      {mainLinks.map(({ label, href }) => <a class="big" href={href}>{label}</a>)}
+    </nav>
+    <p class="more">
+      <a href="/faq">Questions</a>
+      <a href="/shipping-exchange">Shipping &amp; exchange</a>
+      <a href="/blouse-stitching">Blouse stitching</a>
+    </p>
+  </div>
+</dialog>
+
+<style>
+  dialog {
+    --dialog-from: translateY(-1rem);
+    width: 100%;
+    height: 100dvh;
+    background: var(--ivory);
+  }
+  .panel { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    height: var(--header-h);
+    padding-inline: calc(var(--gutter) - 0.625rem) var(--gutter);
+    background: var(--ivory);
+    border-bottom: 1px solid var(--line);
+  }
+  nav { padding: var(--s3) var(--gutter); }
+  .big {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.75rem;
+    border-bottom: 1px solid var(--line);
+    font: 400 1.625rem/1.2 var(--serif);
+    text-decoration: none;
+    cursor: pointer;
+    list-style: none;
+  }
+  .big::-webkit-details-marker { display: none; }
+  .big :global(svg) { width: 1.375rem; height: 1.375rem; color: var(--gold-text); transition: transform 0.35s; }
+  details[open] .big { color: var(--maroon); border-color: var(--gold); }
+  details[open] .big :global(svg) { transform: rotate(180deg); }
+  ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s4); padding-block: var(--s2) var(--s4); }
+  li a { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; text-decoration: none; }
+  i { flex: none; width: 1.375rem; height: 1.375rem; border-radius: 50%; border: 1px solid rgb(43 26 22 / 0.2); }
+  .more { display: flex; flex-wrap: wrap; column-gap: var(--s5); padding: var(--s3) var(--gutter) var(--s7); }
+  .more a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: var(--text-sm); color: var(--muted); }
+</style>

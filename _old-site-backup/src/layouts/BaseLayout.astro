@@ -1,0 +1,165 @@
+---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import serifFont from '@fontsource/marcellus/files/marcellus-latin-400-normal.woff2?url';
+import sansFont from '@fontsource/mulish/files/mulish-latin-400-normal.woff2?url';
+import { ClientRouter } from 'astro:transitions';
+import BagPanel from '../components/BagPanel.astro';
+import Drawer from '../components/Drawer.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Icon from '../components/Icon.astro';
+import MobileMenu from '../components/MobileMenu.astro';
+import SearchOverlay from '../components/SearchOverlay.astro';
+import TopBar from '../components/TopBar.astro';
+import WishPanel from '../components/WishPanel.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Structured data for search engines. */
+  jsonLd?: object;
+  image?: string;
+  noindex?: boolean;
+  newsletter?: boolean;
+}
+const {
+  title,
+  description = 'Handpicked sarees from India’s looms, with fall, pico and blouse stitching done in-house.',
+  jsonLd,
+  image = '/og.png',
+  noindex = false,
+  newsletter,
+} = Astro.props;
+const fullTitle = `${title} | Anita Saree Centre`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content="Anita Saree Centre" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#4a0d18" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')} />}
+    <script is:inline>
+      // Hide reveal targets only when motion is allowed, and show them anyway if the scripts never load.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const root = document.documentElement;
+        root.classList.add('motion');
+        setTimeout(() => 'motionReady' in root.dataset || root.classList.remove('motion'), 4000);
+      }
+    </script>
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <clipPath id="arch-clip" clipPathUnits="objectBoundingBox">
+        <path d="M0 1V.36C0 .22.1.185.23.135.36.09.46.06.5 0 .54.06.64.09.77.135.9.185 1 .22 1 .36V1Z"></path>
+      </clipPath>
+    </svg>
+
+    <TopBar />
+    <Header />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer newsletter={newsletter} />
+
+    <button class="whatsapp" type="button" data-demo="On the live site this opens a WhatsApp chat with the store.">
+      <Icon name="chat" /> WhatsApp us
+    </button>
+
+    <MobileMenu />
+    <SearchOverlay />
+    <Drawer id="wishlist" title="Wishlist"><WishPanel /></Drawer>
+    <Drawer id="bag" title="Your bag"><BagPanel /></Drawer>
+    <div class="toast" id="toast" popover="manual" aria-hidden="true"></div>
+    <p class="sr-only" id="live" role="status"></p>
+  </body>
+</html>
+
+<style>
+  main:focus { outline: none; }
+  .whatsapp {
+    position: fixed;
+    right: var(--gutter);
+    bottom: calc(var(--s4) + env(safe-area-inset-bottom));
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    min-height: 3rem;
+    padding: 0 1.25rem 0 1rem;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: 2rem;
+    background: var(--whatsapp);
+    color: #fff;
+    font-weight: 700;
+    font-size: var(--text-sm);
+    box-shadow: 0 0.75rem 1.5rem -0.75rem rgb(43 26 22 / 0.6);
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+  .whatsapp :global(svg) { width: 1.375rem; height: 1.375rem; }
+  /* The product page's sticky bar takes this spot. */
+  :global(body:has(.buy-bar.is-on)) .whatsapp { opacity: 0; visibility: hidden; }
+  @media (min-width: 48rem) {
+    .whatsapp { display: none; }
+  }
+  .toast {
+    position: fixed;
+    inset: auto auto calc(var(--s4) + env(safe-area-inset-bottom)) 50%;
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    margin: 0;
+    padding: 0.875rem 1.25rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--text-sm);
+    text-align: center;
+    opacity: 0;
+    transform: translate(-50%, 1rem);
+    transition: opacity 0.35s, transform 0.45s var(--ease), overlay 0.45s allow-discrete, display 0.45s allow-discrete;
+  }
+  .toast:popover-open { opacity: 1; transform: translate(-50%, 0); }
+  @starting-style {
+    .toast:popover-open { opacity: 0; transform: translate(-50%, 1rem); }
+  }
+</style>
+
+<script>
+  import { destroyMotion, initMotion } from '../lib/motion';
+  import { initOverlays } from '../lib/overlays';
+  import { initShopActions, syncShop } from '../lib/shopActions';
+  import { initDemoButtons } from '../lib/toast';
+
+  // These listen on the document, which outlives every page transition.
+  initOverlays();
+  initDemoButtons();
+  initShopActions();
+
+  syncShop();
+  initMotion();
+  document.addEventListener('astro:before-swap', destroyMotion);
+  document.addEventListener('astro:after-swap', () => {
+    syncShop();
+    initMotion();
+  });
+</script>

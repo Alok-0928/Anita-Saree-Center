@@ -1,0 +1,219 @@
+---
+import Arch from '../components/Arch.astro';
+import DetailsStory from '../components/DetailsStory.astro';
+import FestiveBanner from '../components/FestiveBanner.astro';
+import Hero from '../components/Hero.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import ModelBand from '../components/ModelBand.astro';
+import Photo from '../components/Photo.astro';
+import Rail from '../components/Rail.astro';
+import SareeCard from '../components/SareeCard.astro';
+import Scallop from '../components/Scallop.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Signup from '../components/Signup.astro';
+import ZariLine from '../components/ZariLine.astro';
+import { store } from '../config/store';
+import { collections } from '../data/collections';
+import { occasions } from '../data/occasions';
+import Base from '../layouts/Base.astro';
+import { optimised } from '../lib/images';
+import { storeSchema } from '../lib/jsonLd';
+import { allSarees, newest } from '../lib/sarees';
+
+const sarees = await allSarees();
+const bestsellers = sarees.filter((s) => s.isBestseller).slice(0, 8);
+const shareImage = await optimised('05-Hero-Banners/01-festive-zari-collection.jpg', 1200, 'jpg');
+
+const reasons: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'flower', title: 'Handpicked designs', text: 'A small, considered range instead of endless pages.' },
+  { icon: 'needle', title: 'Free fall & pico', text: 'Every saree comes finished, at no extra cost.' },
+  { icon: 'exchange', title: `Easy ${store.exchangeDays}-\u2060day exchange`, text: 'Changed your mind? Send it back unworn, with tags.' },
+  { icon: 'chat', title: 'Secure WhatsApp ordering', text: 'A real person confirms your order before you pay.' },
+];
+const gallery = [
+  '02-Model-Photos/11-mustard-bandhani-zari.jpg',
+  '03-Fabric-Closeups/03-lavender-stone-crush.jpg',
+  '02-Model-Photos/08-blue-embroidered-georgette.jpg',
+  '03-Fabric-Closeups/02-orange-yellow-zari.jpg',
+  '02-Model-Photos/09-green-siroski-jhalar.jpg',
+  '03-Fabric-Closeups/07-mint-embroidered-georgette.jpg',
+];
+const instagram = store.social.instagram;
+const Tile = instagram ? 'a' : 'div';
+---
+
+<Base
+  title="Anita Saree Centre | Georgette, chiffon and bandhani sarees"
+  description="Handpicked georgette, crush chiffon and bandhani sarees for weddings, festive days and every day. Free fall and pico, easy 7-day exchange, order on WhatsApp."
+  schema={[storeSchema(Astro.site!, shareImage)]}
+>
+  {store.festiveMode && <a class="festive" href={store.festiveLink}><Icon name="flower" /> {store.festiveMessage}</a>}
+  <Hero />
+  <Scallop from="var(--blush)" />
+
+  <section class="wrap section">
+    <SectionHead title="Shop by collection" text="Five families of sarees, each with its own kind of finish." />
+    <ul class="collections">
+      {collections.map((c) => (
+        <li data-reveal>
+          <a class="zoom" href={`/collections/${c.slug}`}>
+            <Arch><Photo src={c.cover} alt="" sizes="(min-width: 64rem) 230px, 65vw" /></Arch>
+            <div class="label">
+              <h3>{c.name}</h3>
+              <p class="muted small">{c.intro}</p>
+              <b class="explore" aria-hidden="true">Explore →</b>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <ZariLine />
+
+  <section class="wrap section">
+    <SectionHead title="New arrivals" link={{ href: '/new-arrivals', label: 'See all new sarees' }} />
+    <Rail label="New arrivals">{newest(sarees).map((s) => <li data-reveal><SareeCard saree={s} sizes="(min-width: 48rem) 300px, 45vw" /></li>)}</Rail>
+  </section>
+
+  <Scallop to="var(--blush)" />
+  <section class="blush">
+    <div class="wrap section occ">
+      <SectionHead title="What are you dressing for?" />
+      <ul class="occasions">
+        {occasions.map((o) => (
+          <li data-reveal>
+            <a href={`/occasions/${o.slug}`} data-lean>
+              <span class="tile"><Photo src={o.cover} alt="" sizes="(min-width: 64rem) 330px, 70vw" /></span>
+              <h3><span>{o.name}</span></h3>
+              <p class="small">{o.line}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <Scallop from="var(--blush)" to="var(--wine)" />
+
+  <DetailsStory />
+  <Scallop from="var(--wine)" />
+
+  <section class="wrap section">
+    <SectionHead title="Bestsellers" link={{ href: '/shop', label: 'Shop all sarees' }} />
+    <ul class="saree-grid best">{bestsellers.map((s) => <li data-reveal><SareeCard saree={s} /></li>)}</ul>
+  </section>
+
+  <ModelBand />
+
+  <section class="wrap why" aria-labelledby="why">
+    <h2 id="why" class="sr-only">Why shop with us</h2>
+    <ul>
+      {reasons.map((r) => <li data-reveal><Icon name={r.icon} draw /><h3>{r.title}</h3><p class="muted small">{r.text}</p></li>)}
+    </ul>
+  </section>
+
+  <ZariLine />
+
+  <section class="wrap section">
+    <SectionHead title="A closer look" text={instagram ? 'More drapes and close-ups on our Instagram.' : 'Drapes and close-ups. Our Instagram link is coming soon.'} />
+    <ul class="strip">
+      {gallery.map((g) => (
+        <li data-reveal><Tile class="zoom peek" {...(instagram ? { href: instagram, target: '_blank', rel: 'noopener', 'aria-label': 'See us on Instagram' } : {})}><Photo src={g} alt="" sizes="(min-width: 48rem) 220px, 33vw" /><span class="over" aria-hidden="true"><Icon name="camera" /></span></Tile></li>
+      ))}
+    </ul>
+  </section>
+
+  <Signup />
+  <FestiveBanner />
+</Base>
+
+<script>import '../scripts/effects';</script>
+
+<style>
+  .festive { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding: 0.5rem 1rem; background: linear-gradient(90deg, #fbd27c, var(--marigold), #fbd27c); color: var(--wine); font-weight: 700; font-size: var(--t-sm); text-align: center; text-decoration: none; }
+
+  /* Collections: swipe row on phones and tablets, five across on desktop. */
+  .collections, .occasions { position: relative; display: grid; grid-auto-flow: column; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding: 6px var(--gutter) 1.75rem; }
+  .collections li, .occasions li { scroll-snap-align: start; }
+  .collections { grid-auto-columns: min(66vw, 17rem); }
+  .collections a { position: relative; display: block; height: 100%; padding: 0.75rem 0.75rem 1rem; border-radius: var(--r-m); text-align: center; text-decoration: none; }
+  /* The gold border draws itself: top and right first, then bottom and left. */
+  .collections a::before, .collections a::after { content: ''; position: absolute; inset: 0; border: 1.5px solid var(--gold); border-radius: inherit; pointer-events: none; transition: clip-path 0.45s var(--ease); }
+  .collections a::before { clip-path: polygon(0 0, 0 0, 0 0, 0 0, 0 0, 0 0); }
+  .collections a::after { clip-path: polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%); transition-delay: 0s; }
+  .label { padding-top: 1rem; }
+  .label p { margin-top: 0.25rem; font-weight: 400; text-wrap: balance; }
+  .explore { display: block; margin-top: 0.5rem; color: var(--maroon); font-size: var(--t-sm); }
+  .collections a:focus-visible h3 { color: var(--maroon); }
+  @media (hover: none) {
+    /* No hover here, so the border draws when the card comes into view. */
+    .collections .is-in a::before, :global(html:not(.motion)) .collections a::before { clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - 12px) 100%, calc(100% - 12px) 12px, 0 12px); transition-delay: 0.3s; }
+    .collections .is-in a::after, :global(html:not(.motion)) .collections a::after { clip-path: polygon(100% 100%, 0 100%, 0 0, 12px 0, 12px calc(100% - 12px), 100% calc(100% - 12px)); transition-delay: 0.6s; }
+  }
+  @media (hover: hover) {
+    .label { transform: translateY(0.875rem); transition: transform 0.45s var(--ease); }
+    .explore { opacity: 0; transition: opacity 0.35s; }
+    .collections a:is(:hover, :focus-visible) .label { transform: none; }
+    .collections a:is(:hover, :focus-visible) .explore { opacity: 1; }
+    .collections a:hover h3 { color: var(--maroon); }
+    .collections a:is(:hover, :focus-visible)::before { clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - 12px) 100%, calc(100% - 12px) 12px, 0 12px); }
+    .collections a:is(:hover, :focus-visible)::after { clip-path: polygon(100% 100%, 0 100%, 0 0, 12px 0, 12px calc(100% - 12px), 100% calc(100% - 12px)); transition-delay: 0.3s; }
+  }
+  @media (min-width: 64rem) {
+    .collections { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; margin: 0 -0.75rem; padding: 0; overflow: visible; }
+  }
+
+  .blush { background: var(--blush); }
+  .occ { padding-top: calc(var(--section) - 24px); }
+  .occasions { grid-auto-columns: min(68vw, 17rem); padding-bottom: 0; }
+  .occasions a { display: block; text-decoration: none; }
+  .tile { display: block; aspect-ratio: 5 / 8; overflow: hidden; border-radius: var(--r-m); background: var(--sand); }
+  .tile :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; transform: translate(var(--x, 0), var(--y, 0)) scale(1.06); transition: transform 0.35s ease-out; }
+  /* The photo is wiped in from the left; the tile keeps its place and the words stay visible. */
+  :global(.motion) .occasions li .tile { clip-path: inset(0 100% 0 0 round var(--r-m)); }
+  :global(.motion) .occasions li.is-in .tile { clip-path: inset(0 0 0 0 round var(--r-m)); transition: clip-path 0.9s var(--ease) calc(var(--d, 0s) * 1.4); }
+  .occasions h3 { margin-top: 0.875rem; font-size: 1.5rem; }
+  .occasions h3 span { position: relative; display: inline-block; padding-bottom: 0.125rem; }
+  .occasions h3 span::after { content: ''; position: absolute; inset: auto 0 0; height: 1.5px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease); }
+  .occasions a:is(:hover, :focus-visible) h3 span::after { transform: none; }
+  @media (hover: none) {
+    .occasions .is-in h3 span::after, :global(html:not(.motion)) .occasions h3 span::after { transform: none; transition-delay: 0.6s; }
+  }
+  .occasions p { margin-top: 0.25rem; }
+  @media (min-width: 64rem) {
+    .occasions { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; margin: 0; padding: 0; }
+    .occasions li:nth-child(even) { margin-top: 3.5rem; }
+  }
+
+  .best { --cols: 3; }
+
+  .why { padding-block: var(--section); }
+  .why ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem var(--gap); }
+  .why li { text-align: center; }
+  .why :global(svg) { width: 2.75rem; height: 2.75rem; margin: 0 auto 0.75rem; color: var(--gold-text); stroke-width: 1.1; }
+  .why h3 { font-size: 1.1875rem; }
+  .why p { margin: 0.375rem auto 0; max-width: 17rem; }
+  :global(.motion) .why svg { opacity: 0; }
+  :global(.motion) .why svg :global(*) { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  :global(.motion) .why .is-in svg { opacity: 1; transition: opacity 0.2s var(--d, 0s); }
+  :global(.motion) .why .is-in svg :global(*) { stroke-dashoffset: 0; transition: stroke-dashoffset 1s ease-in-out var(--d, 0s); }
+  :global(.motion) .why :is(h3, p) { opacity: 0; }
+  :global(.motion) .why .is-in :is(h3, p) { opacity: 1; transition: opacity 0.4s; }
+  @media (min-width: 64rem) { .why ul { grid-template-columns: repeat(4, 1fr); } }
+
+  .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+  .peek { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: var(--r-m); }
+  .peek :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .over { position: absolute; inset: 0; display: grid; place-items: center; color: var(--paper); }
+  .over :global(svg) { width: 2rem; height: 2rem; }
+  @media (hover: hover) {
+    .over { background: rgb(74 13 24 / 0.5); opacity: 0; transition: opacity 0.35s; }
+    .peek:is(:hover, :focus-visible) .over { opacity: 1; }
+  }
+  /* Phones show a small icon in the corner instead of the hover layer. */
+  @media (hover: none) {
+    .over { inset: auto 0.375rem 0.375rem auto; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: rgb(74 13 24 / 0.62); }
+    .over :global(svg) { width: 1rem; height: 1rem; }
+  }
+  @media (min-width: 48rem) { .strip { grid-template-columns: repeat(6, 1fr); gap: 0.75rem; } }
+</style>

@@ -1,0 +1,12 @@
+---
+/* Thin gold zari line between sections of the same colour. A light sweeps across once when it comes into view. */
+const tile = encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='14'><path d='M0 7h15M33 7h15' stroke='#000'/><path d='M24 1l6 6-6 6-6-6z' fill='none' stroke='#000'/><path d='M24 4.500l2.500 2.500-2.500 2.500-2.500-2.500z'/><circle cx='0' cy='7' r='1.800'/><circle cx='48' cy='7' r='1.800'/></svg>`,
+);
+---
+
+<div class="wrap" aria-hidden="true"><div class="zari sheen" data-inview style={{ '--tile': `url("data:image/svg+xml,${tile}")` }}><i></i></div></div>
+
+<style>
+  .zari { height: 14px; background: var(--gold); mask: var(--tile) center / 48px 14px round; }
+</style>

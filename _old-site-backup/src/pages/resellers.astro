@@ -1,0 +1,139 @@
+---
+import ArchFrame from '../components/ArchFrame.astro';
+import DemoForm from '../components/DemoForm.astro';
+import Field from '../components/Field.astro';
+import PageHead from '../components/PageHead.astro';
+import SareeVisual from '../components/SareeVisual.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { getSaree } from '../data/sarees';
+import { tiers } from '../data/tiers';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { GSTIN, PHONE } from '../lib/patterns';
+---
+
+<BaseLayout title="Wholesale sarees for resellers" description="Wholesale sarees for boutiques and online sellers, from 10 pieces. Mix fabrics and colours, with discounts from 20% to 40% off retail.">
+  <section class="hero">
+    <div class="wrap split">
+      <PageHead eyebrow="For resellers and boutiques" title="Stock our sarees in your boutique or online store." text="Wholesale pricing from 10 pieces, catalogue photos you can use, and dispatch within 48 hours.">
+        <div class="cta">
+          <a class="btn" href="#apply">Apply as a reseller</a>
+          <button class="btn btn--line" type="button" data-demo="The wholesale catalogue isn’t included in this demo.">Download catalogue</button>
+        </div>
+      </PageHead>
+      <div class="frame" data-arch-reveal>
+        <ArchFrame><SareeVisual saree={getSaree('gold-tissue')} view="pallu" photo="reseller-stack" alt="Sarees ready for wholesale" eager sizes="(min-width: 56rem) 35vw, 80vw" /></ArchFrame>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tiers-section">
+    <div class="wrap">
+      <SectionHead eyebrow="Wholesale pricing" title="The more you stock, the less you pay" text="Discount on our retail price, across any mix of sarees. Sample rates for this demo." />
+      <ul class="tiers">
+        {tiers.map(({ label, discount, note }) => <li data-reveal><h3>{label}</h3><p class="off">{discount}% off</p><p class="muted">{note}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-rose">
+    <div class="wrap split">
+      <div>
+        <h2>Estimate your order</h2>
+        <p class="muted">Enter how many pieces you want and their average retail price.</p>
+        <bulk-estimator>
+          <div class="inputs">
+            <div class="field"><label for="pieces">Pieces</label><input class="input" id="pieces" type="number" inputmode="numeric" min="1" max="10000" value="30" /></div>
+            <div class="field"><label for="average">Average retail price (₹)</label><input class="input" id="average" type="number" inputmode="numeric" min="1" max="500000" value="4000" /></div>
+          </div>
+          <div class="result" role="status">
+            <p data-tier></p>
+            <dl>
+              <div><dt>Retail value</dt><dd data-retail></dd></div>
+              <div><dt>You save</dt><dd class="save" data-save></dd></div>
+              <div class="pay"><dt>You pay</dt><dd data-pay></dd></div>
+            </dl>
+          </div>
+        </bulk-estimator>
+      </div>
+      <div class="media picture" data-reveal><SareeVisual saree={getSaree('mint-linen')} view="worn" photo="reseller-parcel" sizes="(min-width: 56rem) 45vw, 92vw" /></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap form-wrap">
+      <h2>Reseller application</h2>
+      <DemoForm id="apply" name="reseller" button="Send application">
+        <Field id="contact" label="Your name" required autocomplete="name" missing="Enter your name." />
+        <Field id="business" label="Boutique or store name" required autocomplete="organization" missing="Enter your store name." />
+        <Field id="city" label="City" required autocomplete="address-level2" missing="Enter your city." />
+        <Field id="phone" label="WhatsApp number" type="tel" required autocomplete="tel" pattern={PHONE} missing="Enter a WhatsApp number so we can reply." invalid="Enter a 10-digit Indian mobile number." />
+        <Field id="channel" label="You sell through" options={['Physical boutique', 'Instagram or WhatsApp', 'Own website', 'Marketplaces']} />
+        <Field id="gst" label="GST number" maxlength={15} pattern={GSTIN} invalid="A GST number has 15 characters, like 27ABCDE1234F1Z5." />
+        <Field id="fabrics" label="Fabrics you’re interested in" type="textarea" full />
+        <Fragment slot="done">
+          <h2>Your application is ready</h2>
+          <p>On the live site the wholesale team would call you within one working day. This is a demo, so nothing was sent or saved.</p>
+        </Fragment>
+      </DemoForm>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { padding-block: clamp(2.5rem, 5vw, 5rem); }
+  .cta { display: flex; flex-wrap: wrap; gap: var(--s3); }
+  .frame { width: min(100%, 25rem); margin-inline: auto; }
+  .tiers-section { background: var(--paper); border-top: 1px solid var(--line); }
+  .tiers { display: grid; gap: var(--s6); }
+  @media (min-width: 48rem) { .tiers { grid-template-columns: repeat(3, 1fr); } }
+  .tiers li { padding-top: var(--s5); border-top: 2px solid var(--gold); }
+  .tiers h3 { font: 700 var(--text-base)/1.4 var(--sans); }
+  .off { margin-block: var(--s2); font: 400 clamp(2.5rem, 4.5vw, 4rem)/1.1 var(--serif); color: var(--maroon); }
+  .picture { aspect-ratio: 5 / 4; }
+  bulk-estimator { display: block; margin-top: var(--s5); }
+  .on-rose h2 { margin-bottom: var(--s3); }
+  .inputs { display: grid; gap: var(--s4); }
+  @media (min-width: 30rem) { .inputs { grid-template-columns: 1fr 1.4fr; align-items: end; } }
+  .result { margin-top: var(--s5); padding: var(--s5); background: var(--paper); }
+  .result > p { font-weight: 700; color: var(--maroon); }
+  .result dl { margin: var(--s3) 0 0; }
+  .result dl div { display: flex; justify-content: space-between; padding-block: 0.375rem; }
+  .result dd { margin: 0; font-weight: 700; }
+  .save { color: var(--teal); }
+  .pay { margin-top: 0.375rem; border-top: 1px solid var(--line); font-size: 1.25rem; }
+  .form-wrap { max-width: 58rem; }
+  .form-wrap h2 { margin-bottom: var(--s6); }
+</style>
+
+<script>
+  import { tiers } from '../data/tiers';
+  import { inr } from '../lib/format';
+
+  class BulkEstimator extends HTMLElement {
+    connectedCallback() {
+      const [pieces, average] = this.querySelectorAll('input');
+      const set = (name: string, text: string) => (this.querySelector(`[data-${name}]`)!.textContent = text);
+
+      const update = () => {
+        const ready = pieces.validity.valid && average.validity.valid && pieces.value !== '' && average.value !== '';
+        this.querySelector('dl')!.hidden = !ready;
+        if (!ready) {
+          set('tier', 'Enter whole numbers for pieces and price.');
+          return;
+        }
+        const count = Number(pieces.value);
+        const retail = count * Number(average.value);
+        const tier = tiers.findLast((t) => count >= t.from);
+        const saving = (retail * (tier?.discount ?? 0)) / 100;
+        const short = tiers[0].from - count;
+        set('tier', tier ? `${tier.label}: ${tier.discount}% off` : `Add ${short} more ${short === 1 ? 'piece' : 'pieces'} for wholesale pricing.`);
+        set('retail', inr(retail));
+        set('save', inr(saving));
+        set('pay', inr(retail - saving));
+      };
+      this.addEventListener('input', update);
+      update();
+    }
+  }
+  customElements.define('bulk-estimator', BulkEstimator);
+</script>

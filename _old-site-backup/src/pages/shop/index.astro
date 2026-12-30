@@ -1,0 +1,16 @@
+---
+import ShopView from '../../components/ShopView.astro';
+import { getSaree, sarees } from '../../data/sarees';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Shop sarees" description="Shop silk, cotton, organza and georgette sarees by weave, occasion, colour and price. Fall and pico are free on every saree.">
+  <ShopView
+    title="Shop sarees"
+    eyebrow="The collection"
+    story="Silk, cotton and everything between. Filter by what you’re dressing for."
+    sarees={sarees}
+    cover={getSaree('green-organza')}
+    coverPhoto="shop-banner"
+  />
+</BaseLayout>

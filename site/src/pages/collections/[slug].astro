@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Listing from '../../components/Listing.astro';
+import { collections } from '../../data/collections';
+import { allSarees } from '../../lib/sarees';
+
+export const getStaticPaths = (async () => {
+  const sarees = await allSarees();
+  return collections.map((collection) => ({
+    params: { slug: collection.slug },
+    props: { collection, sarees: sarees.filter((s) => s.collection === collection.slug) },
+  }));
+}) satisfies GetStaticPaths;
+const { collection, sarees } = Astro.props;
+---
+
+<Listing
+  title={collection.name}
+  metaTitle={`${collection.name} sarees`}
+  description={`${collection.intro} Free fall and pico on every saree.`}
+  intro={collection.intro}
+  sarees={sarees}
+  banner={collection.banner}
+  hide={['collection']}
+  crumbs={[{ name: 'Shop', href: '/shop' }, { name: collection.name, href: `/collections/${collection.slug}` }]}
+/>

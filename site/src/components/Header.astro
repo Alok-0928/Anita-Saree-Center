@@ -1,0 +1,104 @@
+---
+import { store } from '../config/store';
+import { collections } from '../data/collections';
+import { occasions } from '../data/occasions';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import Photo from './Photo.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const here = (href: string) => (path === href ? 'page' : undefined);
+const menus = [
+  { id: 'collections', label: 'Collections', all: 'All sarees', items: collections.map((c) => ({ href: `/collections/${c.slug}`, name: c.name, cover: c.cover })) },
+  { id: 'occasions', label: 'Occasions', all: 'All sarees', items: occasions.map((o) => ({ href: `/occasions/${o.slug}`, name: o.name, cover: o.cover })) },
+];
+---
+
+<div class="announce on-dark" data-announce>
+  <div>{store.announcements.map((text, i) => <p class:list={{ 'is-on': i === 0 }}>{text}</p>)}</div>
+  <button type="button" aria-label="Pause announcements"><i></i></button>
+</div>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <button class="icon-btn burger" type="button" data-open="menu" aria-haspopup="dialog" aria-label="Open menu"><Icon name="menu" /></button>
+    <Logo />
+    <nav aria-label="Main">
+      <a href="/shop" aria-current={here('/shop')}>Shop</a>
+      {menus.map((menu) => (
+        <div class="menu" data-menu>
+          <button type="button" aria-expanded="false" aria-controls={`mega-${menu.id}`}>{menu.label} <Icon name="chevron" /></button>
+          <div class="mega" id={`mega-${menu.id}`}>
+            <ul class="wrap">
+              {menu.items.map((item) => (
+                <li>
+                  <a class="zoom" href={item.href} aria-current={here(item.href)}>
+                    <span class="cover"><Photo src={item.cover} alt="" sizes="230px" widths={[240, 480]} /></span>
+                    {item.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))}
+      <a href="/new-arrivals" aria-current={here('/new-arrivals')}>New Arrivals</a>
+      <a href="/visit" aria-current={here('/visit')}>Visit Store</a>
+    </nav>
+    <div class="icons">
+      <button class="icon-btn" type="button" data-open="search" aria-haspopup="dialog" aria-label="Search"><Icon name="search" /></button>
+      <a class="icon-btn wish" href="/wishlist"><Icon name="heart" /><span class="sr-only">Wishlist, sarees saved:</span><span class="badge is-zero" data-count="wishlist">0</span></a>
+      <button class="icon-btn" type="button" data-open="bag" data-bag-icon aria-haspopup="dialog"><Icon name="bag" /><span class="sr-only">Bag, items:</span><span class="badge is-zero" data-count="bag">0</span></button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .announce { position: relative; background: var(--wine); color: var(--paper); font-size: var(--t-xs); text-align: center; }
+  .announce div { display: grid; height: 2.25rem; padding-inline: 2.75rem; }
+  .announce p { grid-area: 1 / 1; align-self: center; opacity: 0; visibility: hidden; transform: translateY(0.375rem); transition: opacity 0.4s, transform 0.5s var(--ease), visibility 0.4s; }
+  .announce p.is-on { opacity: 1; visibility: visible; transform: none; }
+  .announce button { position: absolute; right: 0.25rem; top: 0; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border: 0; background: none; opacity: 0.75; }
+  .announce i { width: 8px; height: 10px; border: solid var(--gold-light); border-width: 0 2px; }
+  .announce :global(.is-paused) i { border-width: 5px 0 5px 9px; border-color: transparent transparent transparent var(--gold-light); width: 0; height: 0; }
+
+  /* The header keeps its height in the page and only looks shorter when scrolled, so nothing below it jumps. */
+  .site-header { --cut: 0.5rem; position: sticky; top: 0; z-index: 30; height: var(--header-h); pointer-events: none; }
+  .site-header::before, .site-header::after { content: ''; position: absolute; z-index: -1; inset-inline: 0; transition: transform 0.4s var(--ease); }
+  /* Growing back is instant, so the page never shows through above the banner. */
+  .site-header:not(.is-small)::before { transition: none; }
+  .site-header::before { inset-block: 0; background: var(--ivory); border-bottom: 1px solid var(--line); pointer-events: auto; }
+  .site-header::after { bottom: 0; height: 1.5px; background: linear-gradient(90deg, transparent, var(--gold) 15% 85%, transparent); transform: scaleX(0); }
+  .site-header :is(a, button, .mega), .site-header :global(a) { pointer-events: auto; }
+  .bar { display: flex; align-items: center; gap: 0.25rem; height: 100%; }
+  /* The nav itself must not move: a transform there would shrink the full-width menus inside it. */
+  .bar > :global(:not(nav)), nav > a, .menu > button { transition: transform 0.4s var(--ease); }
+  .is-small .bar > :global(:not(nav)), .is-small nav > a, .is-small .menu > button { transform: translateY(calc(var(--cut) / -2)); }
+  .site-header.is-small::before, .site-header.is-small::after { transform: translateY(calc(var(--cut) * -1)); }
+  nav { display: none; }
+  .icons { display: flex; margin-left: auto; margin-right: -0.5rem; }
+  .burger { margin-left: -0.625rem; }
+  .badge { position: absolute; top: 0.125rem; right: 0; min-width: 1.125rem; height: 1.125rem; padding: 0 0.25rem; border-radius: var(--r-pill); background: var(--maroon); color: var(--paper); font: 700 0.6875rem/1.125rem var(--sans); text-align: center; }
+  .badge.is-zero { visibility: hidden; }
+  @media (max-width: 23rem) { .wish { display: none; } }
+
+  @media (min-width: 64rem) {
+    .site-header { --cut: 1.25rem; --rise: 0px; }
+    .site-header.is-small { --rise: calc(var(--cut) / 2); }
+    .is-small .mega { top: calc(100% - var(--cut)); }
+    .burger { display: none; }
+    .bar { gap: 1.5rem; }
+    nav { display: flex; align-self: stretch; margin-inline: auto; }
+    nav > a, .menu > button { display: inline-flex; align-items: center; gap: 0.25rem; height: 100%; padding: 0 clamp(0.625rem, 1.1vw, 1.125rem); border: 0; background: none; font: 600 var(--t-sm) / 1 var(--sans); text-decoration: none; }
+    nav > a:hover, .menu > button:hover, .is-open > button, nav > a[aria-current] { color: var(--maroon); background: linear-gradient(var(--gold), var(--gold)) 0 calc(100% - var(--rise)) / 100% 2px no-repeat; }
+    .menu > button :global(svg) { width: 1rem; height: 1rem; transition: rotate 0.3s; }
+    .is-open > button :global(svg) { rotate: 180deg; }
+    .mega { position: absolute; inset: 100% 0 auto; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-pop); visibility: hidden; opacity: 0; transform: translateY(-0.5rem); transition: opacity 0.25s, transform 0.35s var(--ease), visibility 0.25s; }
+    .is-open .mega { visibility: visible; opacity: 1; transform: none; }
+    .mega ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--gap); padding-block: 1.75rem 2rem; }
+    .mega a { display: block; font: 400 1.1875rem/1.3 var(--serif); text-decoration: none; }
+    .mega a:hover { color: var(--maroon); }
+    .cover { display: block; aspect-ratio: 5 / 4; margin-bottom: 0.75rem; overflow: hidden; border-radius: var(--r-m); background: var(--sand); }
+    .cover :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+  }
+</style>

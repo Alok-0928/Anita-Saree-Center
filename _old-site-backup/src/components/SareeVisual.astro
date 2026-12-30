@@ -1,0 +1,48 @@
+---
+// A real photo when one exists in ../assets/images, otherwise the drawn saree.
+import { Image } from 'astro:assets';
+import { photoName, type PhotoView, type Saree } from '../data/sarees';
+import { findPhoto } from '../lib/media';
+import { sareeSvg, type SareeView } from '../lib/sareeSvg';
+
+interface Props {
+  saree: Saree;
+  view?: PhotoView;
+  /** Named photo to prefer over the saree's own, e.g. "weave-banarasi". */
+  photo?: string;
+  alt?: string;
+  sizes?: string;
+  eager?: boolean;
+}
+const {
+  saree,
+  view = 'front-drape',
+  photo,
+  alt = '',
+  sizes = '(min-width: 64rem) 25vw, 50vw',
+  eager = false,
+} = Astro.props;
+
+const drawings: Record<PhotoView, SareeView> = {
+  'front-drape': 'drape',
+  pallu: 'pallu',
+  'border-closeup': 'border',
+  worn: 'folded',
+};
+const image = (photo && findPhoto(photo)) || findPhoto(photoName(saree, view));
+---
+
+{
+  image ? (
+    <Image
+      src={image}
+      alt={alt}
+      widths={[240, 480, 720, 1080, 1600]}
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+    />
+  ) : (
+    <Fragment set:html={sareeSvg(saree.art, drawings[view], alt)} />
+  )
+}

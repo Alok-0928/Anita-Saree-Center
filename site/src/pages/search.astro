@@ -1,0 +1,6 @@
+---
+import Listing from '../components/Listing.astro';
+import { allSarees } from '../lib/sarees';
+---
+
+<Listing title="Search" description="Search sarees by colour, fabric or occasion." sarees={await allSarees()} crumbs={[{ name: 'Search', href: '/search' }]} search />

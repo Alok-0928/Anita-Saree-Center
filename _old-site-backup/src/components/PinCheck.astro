@@ -1,0 +1,41 @@
+<pin-check>
+  <form novalidate>
+    <label for="pin">Check delivery to your PIN code</label>
+    <div class="row">
+      <input class="input" id="pin" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" aria-describedby="pin-result" />
+      <button class="btn btn--line" type="submit">Check</button>
+    </div>
+    <p id="pin-result" role="status"></p>
+  </form>
+</pin-check>
+
+<style>
+  label { display: block; margin-bottom: var(--s2); font-weight: 700; font-size: var(--text-sm); }
+  .row { display: flex; gap: var(--s2); max-width: 22rem; }
+  p { min-height: 1.6em; margin-top: var(--s2); font-size: var(--text-sm); color: var(--muted); }
+  p.is-error { color: #a01219; }
+</style>
+
+<script>
+  import { store } from '../data/store';
+  import { inr } from '../lib/format';
+
+  class PinCheck extends HTMLElement {
+    connectedCallback() {
+      const input = this.querySelector('input')!;
+      const result = this.querySelector('p')!;
+      this.querySelector('form')!.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const pin = input.value.trim();
+        const valid = /^[1-9]\d{5}$/.test(pin);
+        input.setAttribute('aria-invalid', String(!valid));
+        result.classList.toggle('is-error', !valid);
+        result.textContent = valid
+          ? `Sample estimate: delivery to ${pin} in 4 to 6 days. Free shipping above ${inr(store.freeShippingFrom)}.`
+          : 'Enter a 6-digit PIN code, like 400001.';
+        if (!valid) input.focus();
+      });
+    }
+  }
+  customElements.define('pin-check', PinCheck);
+</script>

@@ -1,0 +1,18 @@
+---
+import type { Saree } from '../data/sarees';
+import { inr, percentOff } from '../lib/format';
+
+const { saree } = Astro.props as { saree: Saree };
+---
+
+<p class="price">
+  <span class="sr-only">Price</span><strong>{inr(saree.price)}</strong>
+  <span class="sr-only">MRP</span><s>{inr(saree.mrp)}</s>
+  <em>{percentOff(saree)}% off</em>
+</p>
+
+<style>
+  .price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5em; line-height: 1.4; }
+  s { font-size: 0.85em; color: var(--muted); }
+  em { font-size: 0.85em; font-style: normal; font-weight: 700; color: var(--teal); }
+</style>

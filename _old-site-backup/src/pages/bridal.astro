@@ -1,0 +1,136 @@
+---
+import ArchFrame from '../components/ArchFrame.astro';
+import DemoForm from '../components/DemoForm.astro';
+import Field from '../components/Field.astro';
+import PageHead from '../components/PageHead.astro';
+import SareeVisual from '../components/SareeVisual.astro';
+import ZariStrip from '../components/ZariStrip.astro';
+import { getSaree } from '../data/sarees';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PHONE } from '../lib/patterns';
+
+const expect = [
+  '60 to 90 minutes with a senior stylist',
+  'Silks shortlisted for every function in your budget',
+  'Blouse design and measurements in the same visit',
+  'No booking fee',
+];
+// Bar positions run from ₹0 to ₹75,000.
+const budgets = [
+  { name: 'Haldi and mehendi', range: '₹4,000 – ₹12,000', from: 4, to: 12, weaves: 'Bandhani, organza, Chanderi' },
+  { name: 'Wedding ceremony', range: '₹15,000 – ₹75,000+', from: 15, to: 75, weaves: 'Kanjivaram, Banarasi, Paithani' },
+  { name: 'Reception', range: '₹8,000 – ₹25,000', from: 8, to: 25, weaves: 'Tissue Banarasi, georgette, organza' },
+];
+const slots = ['11:00 am', '1:00 pm', '3:30 pm', '5:30 pm', '7:30 pm'];
+---
+
+<BaseLayout title="Bridal appointments" description="Book a one-to-one bridal saree appointment at our store. Silks for every function, blouse stitching in-house, no booking fee.">
+  <section class="hero on-dark">
+    <div class="wrap split">
+      <PageHead eyebrow="The bridal room" title="Book your trousseau appointment">
+        <p class="lead">Share your functions, colours and budget, and your stylist will have pieces ready when you arrive.</p>
+        <a class="btn btn--gold" href="#book">Choose a time</a>
+      </PageHead>
+      <div class="frame" data-arch-reveal>
+        <ArchFrame><SareeVisual saree={getSaree('red-bandhani')} view="pallu" photo="bridal-hero" alt="Red bridal silk" eager sizes="(min-width: 56rem) 35vw, 80vw" /></ArchFrame>
+      </div>
+    </div>
+  </section>
+  <ZariStrip />
+
+  <section class="section">
+    <div class="wrap guide">
+      <div data-reveal>
+        <h2>What to expect</h2>
+        <ul>{expect.map((item) => <li>{item}</li>)}</ul>
+      </div>
+      <div data-reveal="0.1">
+        <h2>Budget guide</h2>
+        <p class="muted">Sample ranges per saree, by function.</p>
+        <dl>
+          {
+            budgets.map(({ name, range, from, to, weaves }) => (
+              <div>
+                <dt>{name}</dt>
+                <dd class="range">{range}</dd>
+                <dd class="bar" aria-hidden="true"><i style={`left:${(from / 75) * 100}%;right:${100 - (to / 75) * 100}%`} /></dd>
+                <dd class="muted">{weaves}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section booking">
+    <div class="wrap">
+      <h2>Request an appointment</h2>
+      <DemoForm id="book" name="bridal" button="Request appointment">
+        <Field id="bride" label="Bride’s name" required autocomplete="name" missing="Enter the bride’s name." />
+        <Field id="phone" label="WhatsApp number" type="tel" required autocomplete="tel" pattern={PHONE} missing="Enter a WhatsApp number so we can confirm." invalid="Enter a 10-digit Indian mobile number." />
+        <Field id="date" label="Preferred date" type="date" required missing="Choose a date." invalid="Choose a date from tomorrow onwards." />
+        <fieldset>
+          <legend>Preferred time</legend>
+          <div>{slots.map((slot, i) => <label><input type="radio" name="slot" value={slot} checked={i === 2} /><span>{slot}</span></label>)}</div>
+        </fieldset>
+        <Field id="month" label="Wedding month" options={['Not decided yet']} />
+        <Field id="budget" label="Budget for sarees" options={['Under ₹25,000', '₹25,000 – ₹75,000', '₹75,000 – ₹2,00,000', 'Above ₹2,00,000']} />
+        <Field id="notes" label="Functions and colours you have in mind" type="textarea" full placeholder="Haldi in yellow, wedding in red Kanjivaram, reception in pastel" />
+        <Fragment slot="done">
+          <h2>Your request is ready</h2>
+          <p>On the live site the store would confirm your slot on WhatsApp. This is a demo, so nothing was sent or saved.</p>
+        </Fragment>
+      </DemoForm>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { background: var(--maroon); color: #f0dfc6; padding-block: clamp(2.5rem, 5vw, 5rem); }
+  .hero .lead { max-width: 34em; font-size: var(--text-lg); }
+  .frame { width: min(100%, 25rem); margin-inline: auto; }
+  .guide { display: grid; gap: var(--s8) clamp(3rem, 8vw, 8rem); }
+  @media (min-width: 56rem) { .guide { grid-template-columns: 1fr 1fr; } }
+  .guide h2 { margin-bottom: var(--s4); }
+  .guide li { padding-block: var(--s4); border-bottom: 1px solid var(--line); }
+  dl { margin: 0; }
+  dl > div { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem var(--s4); padding-block: var(--s4); border-bottom: 1px solid var(--line); }
+  dt { font-weight: 700; }
+  dd { margin: 0; font-size: var(--text-sm); }
+  .bar { position: relative; grid-column: 1 / -1; height: 6px; margin-block: var(--s2); background: var(--line); }
+  .bar i { position: absolute; inset-block: 0; background: var(--maroon); }
+  dl .muted { grid-column: 1 / -1; }
+
+  .booking { background: var(--paper); border-top: 1px solid var(--line); }
+  .booking .wrap { max-width: 58rem; }
+  .booking h2 { margin-bottom: var(--s6); }
+  fieldset { grid-column: 1 / -1; margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { margin-bottom: var(--s2); padding: 0; font-weight: 700; font-size: var(--text-sm); }
+  fieldset div { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  fieldset label { position: relative; }
+  fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  fieldset span { display: grid; place-items: center; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid var(--field-line); border-radius: var(--radius); font-size: var(--text-sm); font-weight: 600; transition: background-color 0.3s, color 0.3s; }
+  fieldset :checked + span { background: var(--maroon); border-color: var(--maroon); color: var(--paper); }
+  fieldset :focus-visible + span { outline: 2px solid var(--maroon); outline-offset: 3px; }
+</style>
+
+<script>
+  /** Dates depend on today, so they are filled in the browser rather than at build time. */
+  function setDates() {
+    const date = document.querySelector<HTMLInputElement>('#book #date');
+    const month = document.querySelector<HTMLSelectElement>('#book #month');
+    if (!date || !month || date.min) return;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const day = new Date();
+    day.setDate(day.getDate() + 1);
+    date.min = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+    const today = new Date();
+    for (let i = 0; i < 18; i++) {
+      const first = new Date(today.getFullYear(), today.getMonth() + i, 1);
+      month.add(new Option(first.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })));
+    }
+  }
+  setDates();
+  document.addEventListener('astro:after-swap', setDates);
+</script>
