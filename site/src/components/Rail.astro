@@ -8,7 +8,8 @@ const { label } = Astro.props;
 ---
 
 <div class="rail" data-rail>
-  <ul class="track" data-track tabindex="0" aria-label={label}><slot /></ul>
+  <ul class="track swipe-row" data-track tabindex="0" aria-label={label}><slot /></ul>
+  <p class="swipe-count" aria-hidden="true"></p>
   <div class="arrows">
     <button class="icon-btn" type="button" data-dir="-1" aria-label={`${label}: back`}><Icon name="left" /></button>
     <button class="icon-btn" type="button" data-dir="1" aria-label={`${label}: forward`}><Icon name="right" /></button>
@@ -16,13 +17,16 @@ const { label } = Astro.props;
 </div>
 
 <style>
-  .track {
-    position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: var(--item, clamp(13rem, 44vw, 18.5rem)); gap: var(--gap);
-    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter);
-    scroll-padding-inline: var(--gutter);
+  .track { --tablet-card: 18.5rem; }
+  @media (min-width: 64rem) {
+    .track {
+      position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: var(--item, 18.5rem); gap: var(--gap);
+      overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter);
+      scroll-padding-inline: var(--gutter);
+    }
+    .track::-webkit-scrollbar { display: none; }
+    .track > :global(li) { scroll-snap-align: start; }
   }
-  .track::-webkit-scrollbar { display: none; }
-  .track > :global(li) { scroll-snap-align: start; }
   .arrows { display: none; }
   @media (min-width: 48rem) {
     .arrows { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }

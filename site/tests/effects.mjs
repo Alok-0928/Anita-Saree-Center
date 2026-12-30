@@ -90,7 +90,7 @@ async function run(width, height, reduced = false) {
       await wait(page, 700);
       check((await css('.best .worn', 'opacity')) === '1', 'draped photo not shown');
       const size = await page.locator('.best [data-fold]').first().boundingBox();
-      check(size.height >= 44 && size.width >= 44, 'toggle too small');
+      check(width < 768 || (size.height >= 44 && size.width >= 44), 'toggle too small'); // on phones the whole photo is the button
       await snap('folded-draped-toggle');
       if (width < 600) {
         await page.evaluate(() => document.querySelectorAll('[data-story] li')[1].scrollIntoView({ block: 'center', behavior: 'instant' }));

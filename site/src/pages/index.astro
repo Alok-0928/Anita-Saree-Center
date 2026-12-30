@@ -53,7 +53,7 @@ const Tile = instagram ? 'a' : 'div';
 
   <section class="wrap section">
     <SectionHead title="Shop by collection" text="Five families of sarees, each with its own kind of finish." />
-    <ul class="collections">
+    <ul class="collections swipe-row">
       {collections.map((c) => (
         <li data-reveal>
           <a class="zoom" href={`/collections/${c.slug}`}>
@@ -67,30 +67,32 @@ const Tile = instagram ? 'a' : 'div';
         </li>
       ))}
     </ul>
+    <p class="swipe-count" aria-hidden="true"></p>
   </section>
 
   <ZariLine />
 
   <section class="wrap section">
     <SectionHead title="New arrivals" link={{ href: '/new-arrivals', label: 'See all new sarees' }} />
-    <Rail label="New arrivals">{newest(sarees).map((s) => <li data-reveal><SareeCard saree={s} sizes="(min-width: 48rem) 300px, 45vw" /></li>)}</Rail>
+    <Rail label="New arrivals">{newest(sarees).map((s) => <li data-reveal><SareeCard saree={s} sizes="(min-width: 48rem) 300px, 78vw" /></li>)}</Rail>
   </section>
 
   <Scallop to="var(--blush)" />
   <section class="blush">
     <div class="wrap section occ">
       <SectionHead title="What are you dressing for?" />
-      <ul class="occasions">
+      <ul class="occasions swipe-row">
         {occasions.map((o) => (
           <li data-reveal>
             <a href={`/occasions/${o.slug}`} data-lean>
-              <span class="tile"><Photo src={o.cover} alt="" sizes="(min-width: 64rem) 330px, 70vw" /></span>
+              <span class="tile"><Photo src={o.cover} alt="" sizes="(min-width: 64rem) 330px, (min-width: 48rem) 272px, 78vw" /></span>
               <h3><span>{o.name}</span></h3>
               <p class="small">{o.line}</p>
             </a>
           </li>
         ))}
       </ul>
+      <p class="swipe-count" aria-hidden="true"></p>
     </div>
   </section>
   <Scallop from="var(--blush)" to="var(--wine)" />
@@ -132,10 +134,8 @@ const Tile = instagram ? 'a' : 'div';
 <style>
   .festive { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding: 0.5rem 1rem; background: linear-gradient(90deg, #fbd27c, var(--marigold), #fbd27c); color: var(--wine); font-weight: 700; font-size: var(--t-sm); text-align: center; text-decoration: none; }
 
-  /* Collections: swipe row on phones and tablets, five across on desktop. */
-  .collections, .occasions { position: relative; display: grid; grid-auto-flow: column; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding: 6px var(--gutter) 1.75rem; }
-  .collections li, .occasions li { scroll-snap-align: start; }
-  .collections { grid-auto-columns: min(66vw, 17rem); }
+  /* Collections and occasions: five across on desktop. Below that they are swipe rows, see global.css. */
+  @media (min-width: 64rem) { .collections, .occasions { position: relative; display: grid; gap: var(--gap); } }
   .collections a { position: relative; display: block; height: 100%; padding: 0.75rem 0.75rem 1rem; border-radius: var(--r-m); text-align: center; text-decoration: none; }
   /* The gold border draws itself: top and right first, then bottom and left. */
   .collections a::before, .collections a::after { content: ''; position: absolute; inset: 0; border: 1.5px solid var(--gold); border-radius: inherit; pointer-events: none; transition: clip-path 0.45s var(--ease); }
@@ -160,12 +160,11 @@ const Tile = instagram ? 'a' : 'div';
     .collections a:is(:hover, :focus-visible)::after { clip-path: polygon(100% 100%, 0 100%, 0 0, 12px 0, 12px calc(100% - 12px), 100% calc(100% - 12px)); transition-delay: 0.3s; }
   }
   @media (min-width: 64rem) {
-    .collections { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; margin: 0 -0.75rem; padding: 0; overflow: visible; }
+    .collections { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; margin: 0 -0.75rem; }
   }
 
   .blush { background: var(--blush); }
   .occ { padding-top: calc(var(--section) - 24px); }
-  .occasions { grid-auto-columns: min(68vw, 17rem); padding-bottom: 0; }
   .occasions a { display: block; text-decoration: none; }
   .tile { display: block; aspect-ratio: 5 / 8; overflow: hidden; border-radius: var(--r-m); background: var(--sand); }
   .tile :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; transform: translate(var(--x, 0), var(--y, 0)) scale(1.06); transition: transform 0.35s ease-out; }
@@ -181,8 +180,15 @@ const Tile = instagram ? 'a' : 'div';
   }
   .occasions p { margin-top: 0.25rem; }
   @media (min-width: 64rem) {
-    .occasions { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; margin: 0; padding: 0; }
+    .occasions { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .occasions li:nth-child(even) { margin-top: 3.5rem; }
+  }
+
+  /* Phones: a whole card, words included, fits in about 70% of the screen. */
+  @media (max-width: 47.99rem) {
+    .collections :global(.arch) { aspect-ratio: 3 / 4; width: min(100%, 30svh); margin-inline: auto; }
+    .occasions .tile { width: 100%; aspect-ratio: 3 / 4; max-height: 52svh; }
+    .occasions .tile :global(img) { object-position: center top; transform: none; }
   }
 
   .best { --cols: 3; }

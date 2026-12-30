@@ -57,6 +57,9 @@
   --header-h: 4rem;
   --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
 }
+@media (max-width: 47.99rem) {
+  :root { --gutter: 1rem; }
+}
 @media (min-width: 64rem) {
   :root { --header-h: 5.25rem; }
 }

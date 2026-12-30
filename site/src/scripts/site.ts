@@ -75,37 +75,92 @@ function initAnnouncements() {
 /* Adds .is-in when something comes into view and removes it once it is well off screen, so effects replay.
    The two zones differ on purpose: a block that moves as it resets must not count as visible again. */
 function initReveal() {
-  const targets = $$('[data-reveal], [data-inview]');
+  // On touch screens a swipe row plays as a whole, once, so nothing animates under the finger.
+  const touch = matchMedia('(hover: none)').matches;
+  const groups = new Map<Element, HTMLElement[]>();
+  $$('[data-reveal], [data-inview]').forEach((el) => {
+    const key = (touch && el.closest('.swipe-row')) || el;
+    groups.set(key, [...(groups.get(key) ?? []), el]);
+  });
   const enter = new IntersectionObserver(
     (entries) =>
       entries
-        .filter((e) => e.isIntersecting && !e.target.classList.contains('is-in'))
-        .forEach((e, i) => {
-          const el = e.target as HTMLElement;
+        .filter((e) => e.isIntersecting)
+        .flatMap((e) => groups.get(e.target)!)
+        .filter((el) => !el.classList.contains('is-in'))
+        .forEach((el, i) => {
           el.style.setProperty('--d', `${Math.min(i, 5) * 0.08}s`);
           el.classList.add('is-in');
         }),
     { rootMargin: '0px 0px -6% 0px' },
   );
   const leave = new IntersectionObserver(
-    (entries) => entries.forEach((e) => !e.isIntersecting && e.target.classList.remove('is-in')),
+    (entries) => entries.forEach((e) => !e.isIntersecting && groups.get(e.target)!.forEach((el) => el.classList.remove('is-in'))),
     { rootMargin: '80px' },
   );
-  targets.forEach((t) => {
-    leave.observe(t);
-    enter.observe(t);
+  for (const key of groups.keys()) {
+    leave.observe(key);
+    enter.observe(key);
+  }
+}
+
+/* Phones: "2 / 5" under each swipe row, and no WhatsApp button on top of cards or prices. */
+function initSwipeRows() {
+  const low = new Set<Element>(); // rows and card texts in the bottom strip of the screen, where the button is
+  const strip = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => (e.isIntersecting ? low.add(e.target) : low.delete(e.target)));
+      document.body.classList.toggle('chat-row', low.size > 0);
+    },
+    { rootMargin: document.querySelector('[data-listing]') ? '-79% 0px 0px 0px' : '-88% 0px 0px 0px' },
+  );
+  $$('.saree-grid .info').forEach((info) => strip.observe(info));
+  $$('.swipe-row').forEach((row) => {
+    const count = row.nextElementSibling!;
+    const update = () => {
+      const cards = [...row.children] as HTMLElement[];
+      if (cards.length < 2) return;
+      const step = cards[1].offsetLeft - cards[0].offsetLeft;
+      const atEnd = row.scrollLeft > 0 && row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
+      const text = `${atEnd ? cards.length : Math.min(cards.length, Math.round(row.scrollLeft / step) + 1)} / ${cards.length}`;
+      if (count.textContent !== text) count.textContent = text;
+    };
+    row.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(row);
+    strip.observe(row);
   });
 }
 
-/* Two-dot switch on product cards for touch screens. */
+/* Folded or draped photo on product cards: the dots, and on phones also a tap or a swipe on the photo.
+   In a swipe row a swipe moves the row, so there only the tap and the dots switch. */
 function initFoldSwitch() {
-  document.addEventListener('click', (event) => {
-    const button = (event.target as HTMLElement).closest<HTMLElement>('[data-fold]');
-    if (!button) return;
-    const draped = button.closest('[data-card]')!.classList.toggle('is-draped');
+  const phone = matchMedia('(max-width: 47.99rem)');
+  const set = (button: HTMLElement, draped: boolean) => {
+    button.closest('[data-card]')!.classList.toggle('is-draped', draped);
     button.setAttribute('aria-pressed', String(draped));
     $('span', button)!.textContent = draped ? 'Draped' : 'Folded';
+  };
+  const photoButton = (target: EventTarget | null) => {
+    const link = phone.matches && (target as HTMLElement).closest('[data-card] .photo > a');
+    return link ? $('[data-fold]', link.parentElement!) : null;
+  };
+  document.addEventListener('click', (event) => {
+    const onPhoto = photoButton(event.target);
+    const button = onPhoto ?? (event.target as HTMLElement).closest<HTMLElement>('[data-fold]');
+    if (!button) return;
+    if (onPhoto) event.preventDefault();
+    set(button, button.getAttribute('aria-pressed') !== 'true');
   });
+  let start: { x: number; y: number; button: HTMLElement } | undefined;
+  document.addEventListener('touchstart', (e) => {
+    const button = e.touches.length === 1 && !(e.target as HTMLElement).closest('.swipe-row') && photoButton(e.target);
+    start = button ? { x: e.touches[0].clientX, y: e.touches[0].clientY, button } : undefined;
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(e.changedTouches[0].clientY - start.y) * 1.3) set(start.button, dx < 0);
+  }, { passive: true });
 }
 
 /* Drag a row with the mouse. Touch already swipes by itself. */
@@ -184,6 +239,7 @@ initAnnouncements();
 initShop();
 initCart();
 initReveal();
+initSwipeRows();
 initFoldSwitch();
 initRails();
 document.documentElement.dataset.ready = '';

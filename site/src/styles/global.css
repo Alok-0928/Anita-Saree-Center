@@ -49,6 +49,7 @@ legend { padding: 0; }
 .skip-link:focus { transform: none; }
 
 .saree-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.75rem) var(--gap); }
+@media (max-width: 47.99rem) { .saree-grid { gap: 0.75rem; } .saree-grid [data-card] .photo { touch-action: pan-y pinch-zoom; } }
 @media (min-width: 48rem) { .saree-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 72rem) { .saree-grid { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); } }
 
@@ -173,6 +174,31 @@ dialog[open]::backdrop { opacity: 1; }
   dialog[open]::backdrop { opacity: 0; }
 }
 
+/* ---------- swipe rows: phones and tablets ----------
+   One class for every sideways row. The gap is a hair wider than the page margin, so the card before
+   the current one is always fully off screen. Cards scroll sideways only; up and down moves the page. */
+.swipe-count { display: none; }
+@media (max-width: 63.99rem) {
+  .swipe-row {
+    --card: var(--tablet-card, 17rem);
+    position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: var(--item, var(--card)); gap: calc(var(--gutter) + 1px);
+    margin-inline: calc(var(--gutter) * -1); padding: 6px var(--gutter);
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none;
+  }
+  .swipe-row::-webkit-scrollbar { display: none; }
+  .swipe-row > li { min-width: 0; scroll-snap-align: start; }
+}
+@media (max-width: 47.99rem) {
+  .swipe-row { --card: min(78vw, 20rem); }
+  .swipe-count { display: block; min-height: 1.5em; margin-top: 0.75rem; color: var(--muted); font-size: var(--t-sm); text-align: center; }
+}
+/* One card at a time: room at the end, so the last card also stops at the page margin. */
+@media (max-width: 30rem) {
+  .swipe-row { padding-right: max(var(--gutter), calc(100% + var(--gutter) - var(--card))); }
+  [data-recent] .swipe-row { padding-right: var(--gutter); }
+}
+
 /* ---------- motion ----------
    .motion is set on <html> only when the visitor allows motion.
    data-reveal: the block rises and its photo fades in. Words are not hidden, so they can be read at once.
@@ -184,6 +210,9 @@ dialog[open]::backdrop { opacity: 1; }
 .motion [data-reveal]:not(.is-in) .tag--off { transform: scale(0); }
 .motion [data-reveal].is-in .tag--off { animation: pop 0.45s var(--ease) calc(var(--d, 0s) + 0.25s) backwards; }
 @keyframes pop { 0% { transform: scale(0); } 65% { transform: scale(1.18); } 100% { transform: none; } }
+
+/* Touch: nothing in a row moves up or down, so swiping stays steady. */
+@media (hover: none) { .motion .swipe-row [data-reveal] { transform: none; } }
 
 /* One sweep of light along a gold divider. */
 .sheen { overflow: hidden; }
