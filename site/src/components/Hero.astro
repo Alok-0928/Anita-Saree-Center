@@ -1,6 +1,8 @@
 ---
-/* Banner slider. Text sits on the empty left side of each photo; on phones and tablets the photo is on top.
-   The box has exactly the shape of the photos (1983 x 793) on every screen, so nothing is cropped.
+/* Banner slider. Text sits on the empty left side of each photo; on tablets the photo is on top.
+   There the box has exactly the shape of the photos (1983 x 793), so nothing is cropped.
+   Phones: a tall 4:5 photo with the text on it. Only its sides are cropped; `mobilePos` says which part stays:
+   0% is the left end of the photo, 100% the right end.
    The gold bar is the clock: when its animation ends, the next slide comes in. */
 import { store } from '../config/store';
 import Photo from './Photo.astro';
@@ -12,6 +14,7 @@ const slides = [
     title: ['Colours that walk', 'in before you do'],
     text: 'Shaded georgettes and bandhani, bordered in zari, for weddings and festive days.',
     link: { href: '/occasions/festive', label: 'Shop festive sarees' },
+    mobilePos: '69%',
   },
   {
     image: '05-Hero-Banners/02-pastel-stonework-collection.jpg',
@@ -19,6 +22,7 @@ const slides = [
     title: ['Soft pastels,', 'a little sparkle'],
     text: 'Crushed chiffon with stone-set scalloped edges, in lavender, aqua, pista and rose gold.',
     link: { href: '/collections/shringar-stone', label: 'See Shringar Stone' },
+    mobilePos: '60%',
     textWidth: 'min(23rem, 26vw)', // the folded sarees reach further left in this photo
   },
   {
@@ -27,6 +31,7 @@ const slides = [
     title: ['Light to wear,', 'lovely up close'],
     text: 'Georgettes with sequin flowers, beaded edges and neat squares of stone work.',
     link: { href: '/occasions/party', label: 'Shop party sarees' },
+    mobilePos: '75%',
   },
 ];
 ---
@@ -36,8 +41,8 @@ const slides = [
     {slides.map((s, i) => {
       const Title = i === 0 ? 'h1' : 'h2';
       return (
-        <div class:list={['slide', { 'is-on': i === 0 }]} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} inert={i > 0} style={{ '--text-width': s.textWidth }}>
-          <div class="pic"><Photo src={s.image} alt={s.alt} sizes="100vw" widths={[640, 960, 1440, 1983]} eager={i === 0} /></div>
+        <div class:list={['slide', { 'is-on': i === 0 }]} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} inert={i > 0} style={{ '--text-width': s.textWidth, '--mobile-pos': s.mobilePos }}>
+          <div class="pic"><Photo src={s.image} alt={s.alt} sizes="(min-width: 48rem) 100vw, 190vw" widths={[640, 960, 1440, 1983]} eager={i === 0} /></div>
           <div class="wrap">
             <div class="text">
               <Title class="title">{s.title.map((line, n) => <><span class="mask"><span style={`--n:${n}`}>{line}</span></span>{' '}</>)}</Title>
@@ -107,6 +112,35 @@ const slides = [
     .controls { justify-items: start; inset-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2)) auto; bottom: 1.25rem; }
     .controls > div { margin-left: -0.75rem; }
   }
+
+  @media (max-width: 47.99rem) {
+    .hero { touch-action: pan-y; }
+    .slides { overflow: hidden; }
+    .slide { position: relative; }
+    .pic { aspect-ratio: 4 / 5; }
+    .pic :global(img) { object-position: var(--mobile-pos) top; }
+    /* The words need a dark ground; the photo stays clear above them. */
+    .slide .wrap { position: absolute; inset: auto 0 0; padding: 4rem 1.25rem 2.75rem; background: linear-gradient(transparent, rgb(74 13 24 / 0.66) 4rem, rgb(74 13 24 / 0.85) 55%); color: #fff; }
+    .text { padding: 0; }
+    .title { font-size: 1.875rem; }
+    .lead { margin-top: 0.5rem; color: var(--ivory); font-size: 0.9375rem; line-height: 1.45; }
+    .cta { margin-top: 0.875rem; --link: var(--ivory); --focus: var(--gold-light); }
+    .cta .text-link { background-image: linear-gradient(var(--ivory), var(--ivory)); }
+    .cta .btn { min-height: 2.75rem; border-color: var(--ivory); background: var(--ivory); color: var(--wine); }
+
+    .controls { bottom: 0.375rem; }
+    .controls .pause { display: none; }
+    .bar { position: absolute; opacity: 0; } /* not shown, but still the clock */
+    .controls button { width: 1.625rem; height: 1.75rem; }
+    .controls [data-dot] i { width: 6px; height: 6px; border: 0; background: var(--ivory); opacity: 0.7; transition: width 0.3s, opacity 0.3s; }
+    .controls [aria-current] i { width: 18px; opacity: 1; }
+
+    /* Swipe: the slide follows the finger, then snaps. */
+    .is-dragging .slide, .is-snapping .slide { transition: none; }
+    .is-snapping .slide { transition: transform 0.3s var(--ease); }
+    .slide.is-next { opacity: 1; visibility: visible; }
+    :global(.motion) .hero.is-swiped .mask > span, :global(.motion) .hero.is-swiped .up { animation: none; }
+  }
 </style>
 
 <script>
@@ -122,14 +156,14 @@ const slides = [
   let paused = false;
 
   /** The bar, and so the slider, waits while the visitor is using the banner or cannot see it. */
-  const hold = () => hero.classList.toggle('is-held', paused || hero.classList.contains('is-away') || (mouse && hero.matches(':hover')) || !!$(':focus-visible', hero));
+  const hold = () => hero.classList.toggle('is-held', paused || hero.classList.contains('is-away') || hero.classList.contains('is-touched') || (mouse && hero.matches(':hover')) || !!$(':focus-visible', hero));
   const restartBar = () => {
     bar.classList.remove('is-running');
     void bar.offsetWidth; // makes the browser start the animation again
     bar.classList.add('is-running');
     hold();
   };
-  const go = (next: number) => {
+  const go = (next: number, swiped = false) => {
     const old = slides[index];
     index = (next + slides.length) % slides.length;
     slides.forEach((s, i) => {
@@ -137,7 +171,8 @@ const slides = [
       s.classList.remove('is-leaving');
       s.inert = i !== index;
     });
-    if (old !== slides[index]) {
+    hero.classList.toggle('is-swiped', swiped); // a swiped-in slide is already in place, so its words do not rise again
+    if (old !== slides[index] && !swiped) {
       old.classList.add('is-leaving');
       setTimeout(() => old.classList.remove('is-leaving'), 750);
     }
@@ -159,12 +194,63 @@ const slides = [
   });
   for (const type of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) hero.addEventListener(type, () => requestAnimationFrame(hold));
 
-  let startX = 0;
-  hero.addEventListener('touchstart', (e) => (startX = e.touches[0].clientX), { passive: true });
-  hero.addEventListener('touchend', (e) => {
-    const dx = e.changedTouches[0].clientX - startX;
-    if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
-  });
+  /* Swipe. The slider waits while the finger is down. On phones the slide moves along with it. */
+  const phone = matchMedia('(max-width: 47.99rem)');
+  let drag: { x: number; y: number; dx: number; sideways?: boolean } | undefined;
+  const neighbour = (dx: number) => (index + (dx < 0 ? 1 : -1) + slides.length) % slides.length;
+  const place = (dx: number, next: number, side: number) => {
+    slides.forEach((s, i) => {
+      s.classList.toggle('is-next', i === next);
+      s.style.transform = i === index ? `translateX(${dx}px)` : i === next ? `translateX(calc(${side * 100}% + ${dx}px))` : '';
+    });
+  };
+  const release = () => {
+    drag = undefined;
+    hero.classList.remove('is-touched');
+    hold();
+  };
+  hero.addEventListener('touchstart', (e) => {
+    if (hero.classList.contains('is-snapping') || e.touches.length > 1) return;
+    drag = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0 };
+    hero.classList.add('is-touched');
+    hold();
+  }, { passive: true });
+  hero.addEventListener('touchmove', (e) => {
+    if (!drag) return;
+    const dx = e.touches[0].clientX - drag.x;
+    const dy = e.touches[0].clientY - drag.y;
+    if (drag.sideways === undefined && Math.hypot(dx, dy) > 8) drag.sideways = Math.abs(dx) > Math.abs(dy);
+    if (!drag.sideways) return;
+    drag.dx = dx;
+    if (!phone.matches || !dx) return;
+    hero.classList.add('is-dragging');
+    place(dx, neighbour(dx), dx < 0 ? 1 : -1);
+  }, { passive: true });
+  const drop = (cancelled: boolean) => {
+    if (!drag) return;
+    const { dx } = drag;
+    const turn = !cancelled && Math.abs(dx) > 50;
+    if (!hero.classList.contains('is-dragging')) {
+      if (turn) go(neighbour(dx));
+      return release();
+    }
+    const next = neighbour(dx);
+    const side = dx < 0 ? 1 : -1;
+    drag = undefined;
+    hero.classList.replace('is-dragging', 'is-snapping');
+    place(turn ? -side * hero.clientWidth : 0, next, side);
+    setTimeout(() => {
+      hero.classList.replace('is-snapping', 'is-dragging'); // no fading while the slides change places
+      if (turn) go(next, true);
+      place(0, -1, 0);
+      slides.forEach((s) => (s.style.transform = ''));
+      void hero.offsetWidth;
+      hero.classList.remove('is-dragging');
+      release();
+    }, motionOk() ? 310 : 0);
+  };
+  hero.addEventListener('touchend', () => drop(false));
+  hero.addEventListener('touchcancel', () => drop(true));
 
   // Fully off screen: stop. Back again: the text and zoom play from the start.
   new IntersectionObserver(([entry]) => {

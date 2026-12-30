@@ -40,10 +40,11 @@ async function run(width, height) {
   const log = (what, m) => lines.push(`${width} ${what}: ${JSON.stringify(m)}`);
   const check = (what, m, topLimit) => {
     const bad = (t) => problems.push(`${width} ${what}: ${t}`);
-    if (Math.abs(m.ratio - 1983 / 793) > 0.01) bad(`ratio ${m.ratio}`);
+    const tall = phone && what.startsWith('hero'); // phones: 4:5 with the words on the photo, see hero-phone.mjs
+    if (Math.abs(m.ratio - (tall ? 0.8 : 1983 / 793)) > 0.01) bad(`ratio ${m.ratio}`);
     if (m.topCrop > topLimit) bad(`${(m.topCrop * 100).toFixed(1)}% of the photo cut at the top`);
     if (m.headingLeft < m.wrap - 0.5) bad(`heading starts at ${m.headingLeft}`);
-    if (phone && m.headingTop < m.boxBottom) bad('text is over the photo');
+    if (phone && !tall && m.headingTop < m.boxBottom) bad('text is over the photo');
     if (m.scrolledInside.length) bad(`scrolled inside: ${m.scrolledInside}`);
     if (document_wide(m.page)) bad(`page width ${m.page}`);
   };
